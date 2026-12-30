@@ -1,315 +1,245 @@
-"use client"
+"use client";
 
-import { useRef, useState, useEffect, useCallback, useMemo } from "react"
-import Image from "next/image"
-import { Quote, Star, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
-import { usePerformance } from "@/contexts/PerformanceContext";
-import coverAvatar from "../../../public/profile.png"
+import { AnimatePresence, motion, useInView, type PanInfo } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { EASE_OUT, useCalmMotion } from "./ui/motion";
 
-interface Testimonial {
-  id: number
-  nameKey: string
-  roleKey: string
-  contentKey: string
-  avatar: any
-  accentColor: string
-}
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ */
+const COPY = {
+  label: "Kind words",
+  heading: "From people I have built with.",
+  prev: "Previous testimonial",
+  next: "Next testimonial",
+};
 
-const testimonials: Testimonial[] = [
+const TESTIMONIALS = [
   {
-    id: 1,
-    nameKey: "testimonial_1_name",
-    roleKey: "testimonial_1_role",
-    contentKey: "testimonial_1_content",
-    avatar: coverAvatar,
-    accentColor: "from-blue-500 to-cyan-400",
+    quote: "Great freelancer! Highly professional and delivers quality work on time. Would definitely recommend.",
+    name: "Hardik Vij",
+    role: "Software Engineer",
   },
   {
-    id: 2,
-    nameKey: "testimonial_2_name",
-    roleKey: "testimonial_2_role",
-    contentKey: "testimonial_2_content",
-    avatar: coverAvatar,
-    accentColor: "from-purple-500 to-pink-400",
+    quote: "Great at meeting deadlines. Excellent communication and technical knowledge. Available anytime with enthusiasm.",
+    name: "AppSynergies",
+    role: "Tech company",
   },
   {
-    id: 3,
-    nameKey: "testimonial_3_name",
-    roleKey: "testimonial_3_role",
-    contentKey: "testimonial_3_content",
-    avatar: coverAvatar,
-    accentColor: "from-orange-500 to-yellow-400",
+    quote: "Reliable and motivated. Consistently meets targets on time and brings a fresh perspective to projects.",
+    name: "Anonymous client",
+    role: "Senior Software Engineer",
   },
   {
-    id: 4,
-    nameKey: "testimonial_4_name",
-    roleKey: "testimonial_4_role",
-    contentKey: "testimonial_4_content",
-    avatar: coverAvatar,
-    accentColor: "from-teal-500 to-emerald-400",
+    quote: "Unmatched combination of technical expertise and creative innovation. Highly recommended.",
+    name: "SMIT Hackathon",
+    role: "Tech event",
   },
-]
+];
 
-// Testimonial Card Component
-const TestimonialCard = ({ testimonial, language }: { testimonial: Testimonial; language: any }) => (
-  <div className="relative group h-full">
-    {/* Gradient Border Effect */}
-    <div className={`absolute -inset-0.5 bg-gradient-to-r ${testimonial.accentColor} rounded-3xl opacity-0 group-hover:opacity-100 blur transition-opacity duration-500`} />
+const AUTOPLAY_MS = 7000;
+const pad = (n: number) => String(n).padStart(2, "0");
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
 
-    <div className="relative bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-3xl p-6 md:p-8 h-full border border-gray-200/50 dark:border-gray-700/50 shadow-2xl shadow-gray-200/40 dark:shadow-black/20">
-      {/* Decorative Corner Gradient */}
-      <div className={`absolute top-0 right-0 w-24 md:w-32 h-24 md:h-32 bg-gradient-to-br ${testimonial.accentColor} opacity-10 rounded-tr-3xl rounded-bl-full`} />
+export default function TestimonialSlider(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { margin: "-20% 0px -20% 0px" });
+  const [[index, dir], setState] = useState<[number, number]>([0, 1]);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(false);
 
-      {/* Header with Quote Icon */}
-      <div className="flex items-start justify-between mb-4 md:mb-6 relative">
-        <div
-          className={`w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br ${testimonial.accentColor} rounded-2xl flex items-center justify-center shadow-lg group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300`}
-        >
-          <Quote className="w-6 h-6 md:w-7 md:h-7 text-white" fill="white" />
-        </div>
-
-        {/* Star Rating */}
-        <div className="flex gap-0.5 md:gap-1">
-          {[...Array(5)].map((_, i) => (
-            <Star key={i} className="w-4 h-4 md:w-5 md:h-5 text-yellow-400 fill-yellow-400 drop-shadow-sm" />
-          ))}
-        </div>
-      </div>
-
-      {/* Content */}
-      <p className="text-gray-700 dark:text-gray-300 mb-6 md:mb-8 leading-relaxed text-sm md:text-base font-medium">
-        &quot;{language[testimonial.contentKey] || testimonial.contentKey}&quot;
-      </p>
-
-      {/* Author Section */}
-      <div className="flex items-center gap-3 md:gap-4 pt-4 md:pt-6 border-t border-gray-200/50 dark:border-gray-700/50">
-        {/* Avatar with Ring */}
-        <div className="relative">
-          <div className={`absolute -inset-1 bg-gradient-to-r ${testimonial.accentColor} rounded-full opacity-75 blur-sm`} />
-          <Image
-            src={testimonial.avatar}
-            alt={language[testimonial.nameKey] || testimonial.nameKey}
-            width={48}
-            height={48}
-            className="relative rounded-full border-2 border-white dark:border-gray-800 object-cover w-12 h-12 md:w-14 md:h-14"
-          />
-          {/* Online Indicator */}
-          <div className="absolute -bottom-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-green-500 rounded-full border-2 border-white dark:border-gray-900 flex items-center justify-center">
-            <div className="w-1.5 h-1.5 md:w-2 md:h-2 bg-white rounded-full" />
-          </div>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-gray-900 dark:text-white text-base md:text-lg">
-            {language[testimonial.nameKey] || testimonial.nameKey}
-          </h4>
-          <p className={`text-xs md:text-sm font-medium bg-clip-text text-transparent bg-gradient-to-r ${testimonial.accentColor}`}>
-            {language[testimonial.roleKey] || testimonial.roleKey}
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-)
-
-export default function TestimonialSlider({ language }: { language: any }) {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-  const [cardWidth, setCardWidth] = useState(400)
-  const [isRTL, setIsRTL] = useState(false)
-
-  // Detect RTL on mount
   useEffect(() => {
-    setIsRTL(document.documentElement.dir === 'rtl')
-  }, [])
-  const { isLowPerformance } = usePerformance();
-  const autoScrollRef = useRef<NodeJS.Timeout | null>(null)
-  const touchStartX = useRef<number>(0)
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
-  const totalItems = testimonials.length
-  const gap = 32 // gap-8
+  const count = TESTIMONIALS.length;
+  const go = (step: number) => setState(([i]) => [(i + step + count) % count, step]);
+  const t = TESTIMONIALS[index];
 
-  // Update card width based on screen size
-  useEffect(() => {
-    const updateCardWidth = () => {
-      if (window.innerWidth < 640) {
-        // Mobile: full width minus padding
-        setCardWidth(window.innerWidth - 80)
-      } else if (window.innerWidth < 768) {
-        // Small tablet
-        setCardWidth(340)
-      } else {
-        // Desktop
-        setCardWidth(400)
-      }
-    }
+  // Autoplay stops for reduced motion and pauses while hovered, focused, off-screen or in a hidden tab.
+  const autoplay = !calm;
+  const paused = hovered || focused || !inView || tabHidden;
 
-    updateCardWidth()
-    window.addEventListener('resize', updateCardWidth)
-    return () => window.removeEventListener('resize', updateCardWidth)
-  }, [])
+  const onDragEnd = (_: unknown, info: PanInfo) => {
+    if (Math.abs(info.offset.x) < 60 && Math.abs(info.velocity.x) < 400) return;
+    go(info.offset.x < 0 ? 1 : -1);
+  };
 
-  const itemWidth = cardWidth + gap
+  const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
+  const reveal = (delay = 0) =>
+    calm
+      ? { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport, transition: { duration: 0.3 } }
+      : {
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport,
+          transition: { duration: 0.9, delay, ease: EASE_OUT },
+        };
 
-  // Clear auto-scroll
-  const clearAutoScroll = useCallback(() => {
-    if (autoScrollRef.current) {
-      clearInterval(autoScrollRef.current)
-      autoScrollRef.current = null
-    }
-  }, [])
-
-  // Start auto-scroll
-  const startAutoScroll = useCallback(() => {
-    if (isLowPerformance) return; // Disable auto-scroll on low-spec devices
-
-    clearAutoScroll()
-    autoScrollRef.current = setInterval(() => {
-      if (!isPaused) {
-        setActiveIndex(prev => (prev + 1) % totalItems)
-      }
-    }, 5000)
-  }, [clearAutoScroll, isPaused, totalItems, isLowPerformance])
-
-  // Navigate
-  const navigate = useCallback((direction: "left" | "right") => {
-    const isNext = direction === "right"
-    const shouldGoNext = isRTL ? !isNext : isNext
-
-    if (shouldGoNext) {
-      setActiveIndex(prev => (prev + 1) % totalItems)
-    } else {
-      setActiveIndex(prev => (prev - 1 + totalItems) % totalItems)
-    }
-    startAutoScroll()
-  }, [totalItems, startAutoScroll, isRTL])
-
-  // Touch handlers
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX
-    setIsPaused(true)
-  }, [])
-
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    const touchEndX = e.changedTouches[0].clientX
-    const diff = touchStartX.current - touchEndX
-
-    if (Math.abs(diff) > 50) {
-      if (isRTL) {
-        navigate(diff < 0 ? "right" : "left")
-      } else {
-        navigate(diff > 0 ? "right" : "left")
-      }
-    }
-    setIsPaused(false)
-  }, [navigate, isRTL])
-
-  // Initialize auto-scroll
-  useEffect(() => {
-    startAutoScroll()
-    return () => clearAutoScroll()
-  }, [startAutoScroll, clearAutoScroll])
-
-  // Transform style
-  const transformStyle = useMemo(() => {
-    const translateValue = isRTL
-      ? activeIndex * itemWidth
-      : -(activeIndex * itemWidth);
-
-    return {
-      transform: `translateX(${translateValue}px)`,
-      transition: 'transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1)',
-      willChange: 'transform',
-    };
-  }, [activeIndex, itemWidth, isRTL])
+  const words = t.quote.split(" ");
+  const btn =
+    "grid h-12 w-12 place-items-center rounded-full border border-stone-900/15 outline-none transition-colors hover:border-stone-900/40 hover:bg-stone-900/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/15 dark:hover:border-white/40 dark:hover:bg-white/[0.05]";
 
   return (
     <section
-      className="w-full py-12 md:py-24 px-2 md:px-4 relative overflow-hidden"
+      ref={sectionRef}
       id="testimonials"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      dir="ltr"
+      lang="en"
+      aria-roledescription="carousel"
+      aria-label={COPY.label}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
+      }}
+      className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Header */}
-        <div className="text-center mb-8 md:mb-16 px-4">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 md:px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/20 mb-4 md:mb-6">
-            <Sparkles className="w-4 h-4 text-blue-500" />
-            <span className="text-xs md:text-sm font-medium text-blue-600 dark:text-blue-400">
-              {language["testimonials_badge"] || "Trusted by Amazing Clients"}
-            </span>
-          </div>
+      <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-24 lg:px-12 2xl:px-16">
+        {/* heading + controls */}
+        <div className="flex flex-col">
+          <motion.p {...reveal()} className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+            {COPY.label}
+          </motion.p>
+          <motion.h2
+            {...reveal(0.08)}
+            className="mt-5 max-w-[14ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.03em]"
+          >
+            {COPY.heading}
+          </motion.h2>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-500 to-teal-400">
-              {language["client_stories"] || "Client Stories"}
+          <motion.div {...reveal(0.16)} className="mt-10 flex items-center gap-3 lg:mt-auto">
+            <button type="button" onClick={() => go(-1)} aria-label={COPY.prev} className={btn}>
+              <ArrowLeft className="h-4 w-4" aria-hidden />
+            </button>
+            <button type="button" onClick={() => go(1)} aria-label={COPY.next} className={btn}>
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </button>
+            <span className="ml-3 font-mono text-sm tabular-nums text-stone-500 dark:text-stone-400" aria-live="polite">
+              <span className="text-stone-900 dark:text-stone-100">{pad(index + 1)}</span> / {pad(count)}
             </span>
-          </h2>
-          <p className="text-base md:text-lg lg:text-xl max-w-2xl mx-auto text-gray-600 dark:text-gray-400 leading-relaxed">
-            {language["client_stories_subtitle"] || "What my clients say about working with me"}
-          </p>
+          </motion.div>
         </div>
 
-        {/* Carousel Container */}
-        <div className="relative md:px-16">
-          {/* Left Arrow */}
-          <button
-            onClick={() => navigate(isRTL ? "right" : "left")}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-500 to-teal-400 rounded-full shadow-lg shadow-blue-500/25 flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-110 active:scale-95"
-            aria-label={isRTL ? language["scroll_right"] : (language["scroll_left"] || "Scroll left")}
+        {/* quote */}
+        <motion.div {...reveal(0.12)} className="min-w-0">
+          <motion.div
+            drag={calm ? false : "x"}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            onDragEnd={onDragEnd}
+            className="relative grid cursor-grab touch-pan-y active:cursor-grabbing"
           >
-            {isRTL ? <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-white" /> : <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-white" />}
-          </button>
-
-          {/* Right Arrow */}
-          <button
-            onClick={() => navigate(isRTL ? "left" : "right")}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-500 to-teal-400 rounded-full shadow-lg shadow-blue-500/25 flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-110 active:scale-95"
-            aria-label={isRTL ? language["scroll_left"] : (language["scroll_right"] || "Scroll right")}
-          >
-            {isRTL ? <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-white" /> : <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-white" />}
-          </button>
-
-          {/* Cards Container */}
-          <div className="overflow-hidden mx-6 md:mx-10">
-            <div
-              className="flex gap-8 py-4"
-              style={transformStyle}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              {testimonials.map((testimonial) => (
-                <div
-                  key={testimonial.id}
-                  className="flex-shrink-0"
-                  style={{ width: cardWidth }}
-                >
-                  <TestimonialCard testimonial={testimonial} language={language} />
-                </div>
+            <span aria-hidden className="pointer-events-none select-none text-[5rem] font-semibold leading-[0.6] text-blue-600/80 dark:text-blue-400/80">
+              &ldquo;
+            </span>
+            {/* every quote is laid out in the same cell, so the block always fits the longest and never jumps */}
+            <div className="grid">
+              {TESTIMONIALS.map((q, i) => (
+                <blockquote key={q.name} aria-hidden className="invisible col-start-1 row-start-1 mt-4 text-[clamp(1.35rem,2.6vw,2.25rem)] font-medium leading-[1.3] tracking-[-0.015em]">
+                  {q.quote}
+                  <span className="mt-10 block h-12" data-i={i} />
+                </blockquote>
               ))}
+              <AnimatePresence mode="wait" initial={false} custom={dir}>
+                <motion.figure
+                  key={index}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${count}`}
+                  className="col-start-1 row-start-1"
+                  initial="hidden"
+                  animate="show"
+                  exit="exit"
+                  custom={dir}
+                  variants={{
+                    hidden: {},
+                    show: { transition: { staggerChildren: calm ? 0 : 0.018 } },
+                    exit: (d: number) => ({ opacity: 0, x: calm ? 0 : d * -24, transition: { duration: calm ? 0.1 : 0.3, ease: EASE_OUT } }),
+                  }}
+                >
+                  <blockquote className="mt-4 text-[clamp(1.35rem,2.6vw,2.25rem)] font-medium leading-[1.3] tracking-[-0.015em]">
+                    {words.map((w, i) => (
+                      <motion.span
+                        key={i}
+                        className="inline-block"
+                        variants={
+                          calm
+                            ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
+                            : {
+                                hidden: { opacity: 0, y: "0.4em", filter: "blur(6px)" },
+                                show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease: EASE_OUT } },
+                              }
+                        }
+                      >
+                        {w}
+                        {i < words.length - 1 ? "\u00A0" : ""}
+                      </motion.span>
+                    ))}
+                  </blockquote>
+                  <motion.figcaption
+                    className="mt-10 flex items-center gap-4"
+                    variants={
+                      calm
+                        ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
+                        : { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, delay: 0.25, ease: EASE_OUT } } }
+                    }
+                  >
+                    <span
+                      aria-hidden
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-stone-900 font-mono text-sm font-medium text-stone-50 dark:bg-stone-100 dark:text-stone-900"
+                    >
+                      {initials(t.name)}
+                    </span>
+                    <span>
+                      <span className="block font-semibold">{t.name}</span>
+                      <span className="block text-sm text-stone-600 dark:text-stone-400">{t.role}</span>
+                    </span>
+                  </motion.figcaption>
+                </motion.figure>
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Dot Indicators */}
-          <div className="flex justify-center items-center gap-3 mt-8">
-            {testimonials.map((_, index) => (
+          {/* progress: one segment per quote; the active one fills over the autoplay interval */}
+          <div className="mt-12 grid grid-cols-4 gap-2" aria-hidden>
+            {TESTIMONIALS.map((q, i) => (
               <button
-                key={index}
-                onClick={() => {
-                  setActiveIndex(index)
-                  startAutoScroll()
-                }}
-                className={`transition-all duration-300 rounded-full ${activeIndex === index
-                  ? "w-10 h-3 bg-gradient-to-r from-blue-500 to-teal-400"
-                  : "w-3 h-3 bg-gray-300 dark:bg-gray-600 hover:bg-blue-300 dark:hover:bg-blue-700"
+                key={q.name}
+                type="button"
+                tabIndex={-1}
+                onClick={() => setState([i, i > index ? 1 : -1])}
+                className="group relative h-6"
+              >
+                <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-stone-900/15 transition-colors group-hover:bg-stone-900/30 dark:bg-white/15 dark:group-hover:bg-white/30" />
+                <span
+                  key={i === index ? `active-${index}` : i}
+                  onAnimationEnd={() => i === index && go(1)}
+                  className={`absolute inset-x-0 top-1/2 h-px -translate-y-1/2 origin-left bg-blue-600 dark:bg-blue-400 ${
+                    i < index ? "scale-x-100" : i > index ? "scale-x-0" : autoplay ? "testimonial-progress" : "scale-x-100"
                   }`}
-                aria-label={`Go to testimonial ${index + 1}`}
-              />
+                  style={
+                    i === index && autoplay
+                      ? { animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: paused ? "paused" : "running" }
+                      : undefined
+                  }
+                />
+              </button>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
-  )
+  );
 }

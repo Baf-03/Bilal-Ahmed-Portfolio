@@ -1,213 +1,249 @@
 "use client";
 
-import { Facebook, Instagram, Twitter, CheckCircle, Loader2 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowUp, ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import { EASE_OUT, scrollToSection, useCalmMotion } from "../ui/motion";
 
-// Google Apps Script Web App URL - Replace with your deployed script URL
-const GOOGLE_SCRIPT_URL = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL || "";
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ */
+const COPY = {
+  closing: "Have an idea worth building?",
+  cta: "Start a conversation",
+  navTitle: "Sections",
+  socialTitle: "Elsewhere",
+  newsTitle: "Occasional notes",
+  newsText: "New articles on AI and backend engineering. No spam, unsubscribe any time.",
+  emailLabel: "Email address",
+  subscribe: "Subscribe",
+  subscribed: "Subscribed",
+  invalid: "Enter a valid email address",
+  failed: "Could not subscribe right now. Please try again.",
+  top: "Back to top",
+  rights: "All rights reserved.",
+  built: "Designed and built by Bilal, with Next.js.",
+};
 
-export default function Footer({ language }: any) {
+const EMAIL = "bilalahmedfarooqi03@gmail.com";
+// Google Apps Script web app that stores subscribers. The form only renders when it is configured.
+const NEWSLETTER_URL = process.env.NEXT_PUBLIC_GOOGLE_SCRIPT_URL || "";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const NAV = [
+  { id: "about", label: "Home" },
+  { id: "why-choose-me", label: "How I work" },
+  { id: "technologies", label: "Stack" },
+  { id: "work", label: "Selected work" },
+  { id: "npm-package", label: "Open source" },
+  { id: "education", label: "Education" },
+  { id: "blogs", label: "Writing" },
+  { id: "contact", label: "Contact" },
+];
+
+const SOCIALS = [
+  { label: "GitHub", href: "https://github.com/Baf-03", Icon: FiGithub },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/bilal-ahmed-a94229241/", Icon: FiLinkedin },
+  { label: "WhatsApp", href: "https://wa.link/zlze49", Icon: FaWhatsapp },
+  { label: "Email", href: `mailto:${EMAIL}`, Icon: FiMail },
+];
+
+type NewsStatus = "idle" | "sending" | "done" | "error";
+
+function Newsletter() {
+  const uid = useId();
   const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [status, setStatus] = useState<NewsStatus>("idle");
   const [error, setError] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const handleSubscribe = async (e: React.FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) {
-      setError(language["invalid_email"] || "Please enter a valid email address");
+    if (status === "sending") return;
+    if (!EMAIL_RE.test(email.trim())) {
+      setError(COPY.invalid);
       return;
     }
-
-    setIsSubmitting(true);
     setError("");
-
+    setStatus("sending");
     try {
-      // Send to Google Apps Script
-      const response = await fetch(GOOGLE_SCRIPT_URL, {
+      // Apps Script does not send CORS headers, so the response is opaque: a network error is the only failure we can see.
+      await fetch(NEWSLETTER_URL, {
         method: "POST",
-        mode: "no-cors", // Required for Google Apps Script
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email,
-          timestamp: new Date().toISOString(),
-          source: "portfolio-website"
-        }),
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ email: email.trim(), timestamp: new Date().toISOString(), source: "portfolio-website" }),
       });
-
-      // With no-cors mode, we can't read the response, but if no error thrown, assume success
-      setIsSuccess(true);
+      setStatus("done");
       setEmail("");
-
-      // Reset success message after 5 seconds
-      setTimeout(() => {
-        setIsSuccess(false);
-      }, 5000);
-    } catch (err) {
-      console.error("Subscription error:", err);
-      setError(language["subscription_error"] || "Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setStatus("idle"), 5000);
+    } catch {
+      setStatus("error");
+      setError(COPY.failed);
     }
   };
 
   return (
-    <footer className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a0f18] via-[#111827] to-[#0a0f18] text-white pt-20 pb-8 mt-12 rounded-t-[3rem] border-t border-blue-500/20 shadow-2xl">
-      {/* Subtle Glow Overlays */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent"></div>
-      <div className="absolute -top-40 right-0 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute -bottom-40 left-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+    <form onSubmit={onSubmit} noValidate>
+      <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">{COPY.newsTitle}</p>
+      <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone-600 dark:text-stone-400">{COPY.newsText}</p>
+      <div className="mt-5 flex items-center gap-2 border-b border-stone-900/20 focus-within:border-blue-600 dark:border-white/20 dark:focus-within:border-blue-400">
+        <label htmlFor={`${uid}-email`} className="sr-only">
+          {COPY.emailLabel}
+        </label>
+        <input
+          id={`${uid}-email`}
+          type="email"
+          autoComplete="email"
+          value={email}
+          maxLength={120}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (error) setError("");
+          }}
+          disabled={status === "sending"}
+          placeholder="you@company.com"
+          aria-invalid={Boolean(error)}
+          aria-describedby={`${uid}-msg`}
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 py-3 text-stone-900 outline-none placeholder:text-stone-400 focus:ring-0 dark:text-stone-100 dark:placeholder:text-stone-500"
+        />
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="inline-flex shrink-0 items-center gap-1.5 py-2 text-sm font-medium outline-none transition-colors hover:text-blue-600 focus-visible:text-blue-600 disabled:cursor-wait dark:hover:text-blue-400"
+        >
+          {status === "sending" ? (
+            <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          ) : status === "done" ? (
+            <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          ) : null}
+          {status === "done" ? COPY.subscribed : COPY.subscribe}
+        </button>
+      </div>
+      <p id={`${uid}-msg`} role="status" aria-live="polite" className="mt-2 min-h-[1.25rem] text-sm text-red-600 dark:text-red-400">
+        {error}
+      </p>
+    </form>
+  );
+}
 
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
+export default function Footer(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
+  const year = new Date().getFullYear();
 
-          {/* Logo and Subscribe Section (Takes up more space) */}
-          <div className="sm:col-span-2 lg:col-span-5 flex flex-col gap-6">
-            <div className="flex flex-col">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-tr from-blue-500 to-teal-400 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-[0_0_15px_rgba(59,130,246,0.5)]">
-                  BA
-                </div>
-                <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-400">
-                  Bilal Ahmed
-                </h2>
-              </div>
-              <h3 className="text-xl font-semibold mb-2 text-gray-100">{language["subscribe_for_insights"] || "Join the Newsletter"}</h3>
-              <p className="text-sm text-gray-400 mb-6 leading-relaxed max-w-sm">
-                {language["subscribe_description"] || "Get notified about new development insights, AI articles, and free resources crafted for modern engineers."}
-              </p>
+  const go = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (scrollToSection(id, calm)) e.preventDefault();
+  };
 
-              <form onSubmit={handleSubscribe} className="flex flex-col gap-2 relative z-20">
-                <div className="flex flex-col sm:flex-row gap-3 relative">
-                  <div className="relative w-full sm:max-w-xs group">
-                    <div className="absolute inset-0 bg-blue-500/20 rounded-xl blur transition-opacity opacity-0 group-focus-within:opacity-100"></div>
-                    <input
-                      type="email"
-                      name="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setError("");
-                      }}
-                      placeholder={language["enter_email"]}
-                      disabled={isSubmitting || isSuccess}
-                      className="relative block w-full bg-white/5 backdrop-blur-md border border-white/10 text-white placeholder-gray-400 px-4 py-3 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white/10 transition-all shadow-inner disabled:opacity-50"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || isSuccess}
-                    className="relative group bg-gradient-to-r from-blue-600 to-teal-500 text-white px-6 py-3 rounded-xl text-sm font-semibold whitespace-nowrap overflow-hidden transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(59,130,246,0.4)] hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
-                    <span className="relative z-10 flex items-center gap-2">
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>{language["subscribing"] || "Subscribing..."}</span>
-                        </>
-                      ) : isSuccess ? (
-                        <>
-                          <CheckCircle className="w-4 h-4" />
-                          <span>{language["subscribed"] || "Subscribed!"}</span>
-                        </>
-                      ) : (
-                        language["subscribe_button"] || "Subscribe"
-                      )}
-                    </span>
-                  </button>
-                </div>
+  const viewport = { once: true, margin: "0px 0px -10% 0px" } as const;
+  const words = COPY.closing.split(" ");
 
-                {/* Error / Success Messages */}
-                <div className="h-4 mt-2">
-                  {error && <p className="text-red-400 text-xs font-medium animate-pulse">{error}</p>}
-                  {isSuccess && <p className="text-teal-400 text-xs font-medium">{language["subscription_success"] || "Thank you for subscribing! 🎉"}</p>}
-                </div>
-              </form>
-            </div>
-          </div>
+  const head = "font-mono text-[0.7rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400";
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2 lg:col-start-7">
-            <h3 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-6">{language["quick_links"] || "Quick Links"}</h3>
-            <ul className="space-y-4">
-              {['home', 'features', 'pricing', 'blog', 'contact'].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-gray-300 hover:text-teal-400 text-sm font-medium transition-all hover:translate-x-1 inline-block">
-                    {language[item] || item.charAt(0).toUpperCase() + item.slice(1)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Explore */}
-          <div className="lg:col-span-2">
-            <h3 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-6">{language["explore"] || "Explore"}</h3>
-            <ul className="space-y-4">
-              {['dev_ideas', 'ai_blogs', 'successful_products', 'faqs'].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-gray-300 hover:text-teal-400 text-sm font-medium transition-all hover:translate-x-1 inline-block">
-                    {language[item] || item.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase())}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div className="lg:col-span-2">
-            <h3 className="text-sm font-bold tracking-widest text-gray-400 uppercase mb-6">{language["support"] || "Legal"}</h3>
-            <ul className="space-y-4">
-              {['help_center', 'terms_of_service', 'privacy_policy'].map((item) => (
-                <li key={item}>
-                  <Link href="#" className="text-gray-300 hover:text-teal-400 text-sm font-medium transition-all hover:translate-x-1 inline-block">
-                    {language[item] || item.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
+  return (
+    <footer dir="ltr" lang="en" className="relative mt-10 w-full text-stone-900 dark:text-stone-100">
+      <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
+        {/* closing statement */}
+        <div className="border-t border-stone-900/10 pt-16 dark:border-white/10 sm:pt-24">
+          <motion.h2
+            initial="hidden"
+            whileInView="show"
+            viewport={viewport}
+            className="max-w-[16ch] text-[clamp(2.4rem,6.5vw,6rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
+          >
+            {words.map((w, i) => (
+              <span key={i} className="-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
+                <motion.span
+                  className="inline-block"
+                  variants={
+                    calm
+                      ? { hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.3 } } }
+                      : { hidden: { y: "110%" }, show: { y: "0%", transition: { duration: 0.9, delay: i * 0.05, ease: EASE_OUT } } }
+                  }
+                >
+                  {w}
+                </motion.span>
+                {i < words.length - 1 ? "\u00A0" : ""}
+              </span>
+            ))}
+          </motion.h2>
+          <motion.a
+            href="#contact"
+            onClick={go("contact")}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={viewport}
+            transition={{ duration: 0.6, delay: calm ? 0 : 0.4 }}
+            className="group mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-stone-900 px-7 text-[0.95rem] font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400"
+          >
+            {COPY.cta}
+            <ArrowUpRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </motion.a>
         </div>
 
-        {/* Bottom Bar: Copyright & Socials */}
-        <div className="flex flex-col-reverse md:flex-row items-center justify-between pt-8 border-t border-white/10 gap-6">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p className="text-sm text-gray-400 font-medium">
-              © {new Date().getFullYear()} Bilal Ahmed. All rights reserved.
-            </p>
-            <span className="hidden sm:block text-gray-600">•</span>
-            <p className="text-xs text-gray-500 italic">
-              Crafting digital experiences with passion.
-            </p>
+        {/* columns */}
+        <div className="mt-20 grid gap-12 border-t border-stone-900/10 pt-12 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr]">
+          <nav aria-label="Footer">
+            <p className={head}>{COPY.navTitle}</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+              {NAV.map((n) => (
+                <li key={n.id}>
+                  <a
+                    href={`/#${n.id}`}
+                    onClick={go(n.id)}
+                    className="text-stone-700 outline-none transition-colors hover:text-blue-600 focus-visible:text-blue-600 dark:text-stone-300 dark:hover:text-blue-400"
+                  >
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div>
+            <p className={head}>{COPY.socialTitle}</p>
+            <ul className="mt-4 space-y-2.5">
+              {SOCIALS.map(({ label, href, Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group inline-flex items-center gap-3 text-stone-700 outline-none transition-colors hover:text-blue-600 focus-visible:text-blue-600 dark:text-stone-300 dark:hover:text-blue-400"
+                  >
+                    <Icon aria-hidden className="h-4 w-4" />
+                    {label}
+                    <ArrowUpRight aria-hidden className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <nav aria-label="Social media links" className="flex items-center gap-3">
-            {[
-              { icon: Facebook, color: "hover:bg-blue-600", shadow: "hover:shadow-blue-500/25" },
-              { icon: Twitter, color: "hover:bg-sky-500", shadow: "hover:shadow-sky-500/25" },
-              { icon: Instagram, color: "hover:bg-pink-500", shadow: "hover:shadow-pink-500/25" }
-            ].map((social, idx) => {
-              const Icon = social.icon;
-              return (
-                <Link
-                  key={idx}
-                  href="#"
-                  className={`group relative p-3 bg-white/5 rounded-full transition-all duration-300 hover:scale-110 hover:shadow-lg ${social.color} ${social.shadow} border border-white/5 hover:border-transparent`}
-                >
-                  <Icon size={18} className="text-gray-400 group-hover:text-white transition-colors" />
-                </Link>
-              )
-            })}
-          </nav>
+          {NEWSLETTER_URL ? <Newsletter /> : <div className="hidden lg:block" />}
+        </div>
+
+        {/* bottom bar */}
+        <div className="mt-14 flex flex-col-reverse gap-4 border-t border-stone-900/10 py-8 text-sm text-stone-500 dark:border-white/10 dark:text-stone-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {year} Bilal Ahmed. {COPY.rights} <span className="hidden md:inline">{COPY.built}</span>
+          </p>
+          <a
+            href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+            }}
+            className="group inline-flex items-center gap-2 self-start font-medium text-stone-700 outline-none transition-colors hover:text-blue-600 focus-visible:text-blue-600 dark:text-stone-300 dark:hover:text-blue-400 sm:self-auto"
+          >
+            {COPY.top}
+            <span className="grid h-8 w-8 place-items-center rounded-full border border-stone-900/15 transition-transform duration-300 group-hover:-translate-y-0.5 dark:border-white/15">
+              <ArrowUp aria-hidden className="h-3.5 w-3.5" />
+            </span>
+          </a>
         </div>
       </div>
     </footer>

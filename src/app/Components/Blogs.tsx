@@ -1,162 +1,221 @@
-"use client"
+"use client";
 
-import { Calendar, BookOpen, ArrowRight } from "lucide-react"
-import Link from "next/link"
-import Image from "next/image"
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState, type PointerEvent } from "react";
+import { EASE_OUT, useCalmMotion } from "./ui/motion";
 
-interface BlogPost {
-  id: number
-  titleKey: string
-  excerptKey: string
-  categoryKey: string
-  dateKey: string
-  contentKey: string
-  headingKey: string
-  content2Key: string
-  imageCaptionKey: string
-  quoteKey: string
-  content3Key: string
-  image: string
-}
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ * Post bodies still come from the locale files via /blogs/[id].
+ */
+const COPY = {
+  label: "Writing",
+  heading: "Notes on AI, systems and the web.",
+  latest: "Latest",
+  read: "Read article",
+};
 
-const blogPosts: BlogPost[] = [
+type Post = { id: number; title: string; excerpt: string; category: string; date: string; iso: string; image: string };
+
+const POSTS: Post[] = [
+  {
+    id: 4,
+    title: "Claude Opus 4.6 vs OpenAI 5.2: The Ultimate AI Showdown",
+    excerpt: "A fact-based comparison of the latest flagship models from Anthropic and OpenAI: where each one wins, and what that means when you build on them.",
+    category: "Artificial Intelligence",
+    date: "Feb 20, 2026",
+    iso: "2026-02-20",
+    image: "/blogs/blog4.png",
+  },
   {
     id: 1,
-    titleKey: "blog_1_title",
-    excerptKey: "blog_1_excerpt",
-    categoryKey: "blog_1_category",
-    dateKey: "blog_1_date",
-    contentKey: "blog_1_content_1",
-    headingKey: "blog_1_heading_1",
-    content2Key: "blog_1_content_2",
-    imageCaptionKey: "blog_1_image_caption",
-    quoteKey: "blog_1_quote",
-    content3Key: "blog_1_content_3",
+    title: "Harnessing AI for Enhanced User Experience",
+    excerpt: "How AI is changing user interfaces, personalisation and the way people interact with software.",
+    category: "Artificial Intelligence",
+    date: "Jan 15, 2025",
+    iso: "2025-01-15",
     image: "/blogs/blog1.png",
   },
   {
-    id: 2,
-    titleKey: "blog_2_title",
-    excerptKey: "blog_2_excerpt",
-    categoryKey: "blog_2_category",
-    dateKey: "blog_2_date",
-    contentKey: "blog_2_content_1",
-    headingKey: "blog_2_heading_1",
-    content2Key: "blog_2_content_2",
-    imageCaptionKey: "blog_2_image_caption",
-    quoteKey: "blog_2_quote",
-    content3Key: "blog_2_content_3",
-    image: "/blogs/blog2.png",
-  },
-  {
     id: 3,
-    titleKey: "blog_3_title",
-    excerptKey: "blog_3_excerpt",
-    categoryKey: "blog_3_category",
-    dateKey: "blog_3_date",
-    contentKey: "blog_3_content_1",
-    headingKey: "blog_3_heading_1",
-    content2Key: "blog_3_content_2",
-    imageCaptionKey: "blog_3_image_caption",
-    quoteKey: "blog_3_quote",
-    content3Key: "blog_3_content_3",
+    title: "Revolutionizing the Web with the MERN Stack",
+    excerpt: "Why MongoDB, Express, React and Node.js still make a fast path to dynamic, scalable web apps.",
+    category: "MERN Stack",
+    date: "Dec 10, 2024",
+    iso: "2024-12-10",
     image: "/blogs/blog3.png",
   },
   {
-    id: 4,
-    titleKey: "blog_4_title",
-    excerptKey: "blog_4_excerpt",
-    categoryKey: "blog_4_category",
-    dateKey: "blog_4_date",
-    contentKey: "blog_4_content_1",
-    headingKey: "blog_4_heading_1",
-    content2Key: "blog_4_content_2",
-    imageCaptionKey: "blog_4_image_caption",
-    quoteKey: "blog_4_quote",
-    content3Key: "blog_4_content_3",
-    image: "/blogs/blog4.png",
+    id: 2,
+    title: "Deep Learning: From Theory to Practice",
+    excerpt: "The principles behind deep learning and how to implement them effectively.",
+    category: "Deep Learning",
+    date: "Jul 30, 2024",
+    iso: "2024-07-30",
+    image: "/blogs/blog2.png",
   },
-]
+];
 
-export default function Blogs({ language }: { language: any }) {
+export default function Blogs(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
+  const [featured, ...rest] = POSTS;
+
+  // Floating preview that follows the cursor over the list (mouse only).
+  const listRef = useRef<HTMLUListElement>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 260, damping: 28, mass: 0.6 });
+  const y = useSpring(my, { stiffness: 260, damping: 28, mass: 0.6 });
+  const onMove = (e: PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    // keep the 288px preview (+ offset) inside the list
+    mx.set(Math.min(e.clientX - r.left, r.width - 330));
+    my.set(e.clientY - r.top);
+  };
+  const preview = hovered !== null && !calm ? rest[hovered] : null;
+
+  const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
+  const reveal = (delay = 0) =>
+    calm
+      ? { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport, transition: { duration: 0.3 } }
+      : {
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport,
+          transition: { duration: 0.9, delay, ease: EASE_OUT },
+        };
+
+  const mono = "font-mono text-[0.7rem] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400";
+
   return (
-    <section className="w-full py-12 md:py-24 px-4" id="blogs">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12 md:mb-16">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 md:px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-teal-500/10 border border-blue-500/20 mb-4 md:mb-6">
-            <BookOpen className="w-4 h-4 text-blue-500" />
-            <span className="text-xs md:text-sm font-medium text-blue-600 dark:text-blue-400">
-              {language["my_blog"] || "My Blog"}
-            </span>
-          </div>
+    <section
+      id="blogs"
+      dir="ltr"
+      lang="en"
+      className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
+    >
+      <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
+        <motion.p {...reveal()} className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+          {COPY.label}
+        </motion.p>
+        <motion.h2
+          {...reveal(0.08)}
+          className="mt-5 max-w-[20ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.03em]"
+        >
+          {COPY.heading}
+        </motion.h2>
 
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-teal-400">
-              {language["blog_title"] || "Latest Insights"}
-            </span>
-          </h2>
-          <p className="text-base md:text-lg lg:text-xl max-w-2xl mx-auto text-gray-600 dark:text-gray-400 leading-relaxed">
-            {language["blog_subtitle"] || "Thoughts, ideas and insights about web development, design and technology."}
-          </p>
-        </div>
+        {/* featured post */}
+        <motion.article {...reveal(0.12)} className="mt-14">
+          <Link
+            href={`/blogs/${featured.id}`}
+            className="group grid overflow-hidden rounded-[1.75rem] border border-stone-900/10 bg-[#efedeb]/70 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-[#222427]/70 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[22rem]">
+              <Image
+                src={featured.image}
+                alt=""
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] motion-reduce:transition-none"
+              />
+            </div>
+            <div className="flex flex-col p-7 sm:p-10">
+              <p className={`${mono} flex flex-wrap gap-x-3 gap-y-1`}>
+                <span className="text-blue-600 dark:text-blue-400">{COPY.latest}</span>
+                <span>{featured.category}</span>
+                <time dateTime={featured.iso}>{featured.date}</time>
+              </p>
+              <h3 className="mt-5 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{featured.title}</h3>
+              <p className="mt-4 leading-relaxed text-stone-600 dark:text-stone-400">{featured.excerpt}</p>
+              <span className="mt-auto inline-flex items-center gap-2 pt-8 text-[0.95rem] font-medium">
+                <span className="hero-link pb-0.5">{COPY.read}</span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </span>
+            </div>
+          </Link>
+        </motion.article>
 
-        {/* Blog Posts Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10 mt-16">
-          {[...blogPosts].reverse()
-            .map((post) => (
-              <article
-                key={post.id}
-                className="group relative"
+        {/* other posts */}
+        <ul
+          ref={listRef}
+          onPointerMove={onMove}
+          onPointerLeave={() => setHovered(null)}
+          className="relative mt-10 border-b border-stone-900/10 dark:border-white/10"
+        >
+          {rest.map((p, i) => (
+            <motion.li key={p.id} {...reveal(0.1 + i * 0.06)} className="border-t border-stone-900/10 dark:border-white/10">
+              <Link
+                href={`/blogs/${p.id}`}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(i)}
+                onFocus={() => setHovered(null)}
+                className="group grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-5 py-6 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:grid-cols-[7.5rem_minmax(0,1fr)_12rem_auto] sm:py-8"
               >
-                {/* Gradient Border Effect on hover */}
-                <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-teal-400 rounded-3xl opacity-0 group-hover:opacity-100 blur transition-opacity duration-500 -z-10" />
+                {/* thumbnail on touch screens, date on larger ones */}
+                <span className="relative aspect-square w-full overflow-hidden rounded-lg sm:hidden">
+                  <Image src={p.image} alt="" fill sizes="72px" className="object-cover" />
+                </span>
+                <time dateTime={p.iso} className="hidden font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400 sm:block">
+                  {p.date}
+                </time>
+                <span className="min-w-0">
+                  <span className="block text-lg font-semibold leading-snug tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 sm:text-xl motion-reduce:transition-none">
+                    {p.title}
+                  </span>
+                  <time dateTime={p.iso} className="mt-1 block font-mono text-xs text-stone-500 dark:text-stone-400 sm:hidden">
+                    {p.date}
+                  </time>
+                </span>
+                <span className={`${mono} hidden sm:block`}>{p.category}</span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="h-5 w-5 text-stone-400 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                />
+              </Link>
+            </motion.li>
+          ))}
 
-                <div className="relative bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-3xl p-6 md:p-8 h-full border border-gray-200/50 dark:border-gray-700/50 shadow-xl shadow-gray-200/40 dark:shadow-black/20 transition-transform duration-300 group-hover:-translate-y-2">
-                  {/* Decorative Corner */}
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-blue-500/10 to-teal-500/10 rounded-tr-3xl rounded-bl-full" />
-
-                  {/* Image & Category */}
-                  <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-6 group-hover:shadow-lg transition-transform duration-500">
-                    <Image src={post.image} alt={post.titleKey} fill className="object-cover group-hover:scale-105 transition-transform duration-700" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-transparent to-transparent"></div>
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between z-10">
-                      <span className="px-3 py-1 bg-white/20 backdrop-blur-md text-white border border-white/30 text-xs md:text-sm font-medium rounded-full">
-                        {language[post.categoryKey] || post.categoryKey}
-                      </span>
-                      <div className="flex items-center gap-1 text-xs md:text-sm text-white/90 font-medium">
-                        <Calendar className="w-3 h-3 md:w-4 md:h-4" />
-                        {language[post.dateKey] || post.dateKey}
-                      </div>
-                    </div>
+          <AnimatePresence>
+            {preview && (
+              <motion.div
+                key="preview"
+                aria-hidden
+                style={{ x, y }}
+                className="pointer-events-none absolute left-0 top-0 z-10 hidden lg:block"
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ duration: 0.25, ease: EASE_OUT }}
+              >
+                <div className="relative -translate-y-1/2 translate-x-8 overflow-hidden rounded-xl shadow-2xl ring-1 ring-black/10">
+                  <div className="relative h-44 w-72">
+                    <AnimatePresence initial={false}>
+                      <motion.div
+                        key={preview.id}
+                        className="absolute inset-0"
+                        initial={{ opacity: 0, scale: 1.08 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.35, ease: EASE_OUT }}
+                      >
+                        <Image src={preview.image} alt="" fill sizes="288px" className="object-cover" />
+                      </motion.div>
+                    </AnimatePresence>
                   </div>
-
-                  {/* Title */}
-                  <Link href={`/blogs/${post.id}`} className="block relative z-10">
-                    <h3 className="text-lg md:text-xl font-bold mb-3 text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors cursor-pointer">
-                      {language[post.titleKey] || post.titleKey}
-                    </h3>
-                  </Link>
-
-                  {/* Excerpt */}
-                  <p className="text-sm md:text-base text-gray-600 dark:text-gray-300 mb-6 leading-relaxed relative z-10 line-clamp-3">
-                    {language[post.excerptKey] || post.excerptKey}
-                  </p>
-
-                  {/* Read More Link */}
-                  <Link
-                    href={`/blogs/${post.id}`}
-                    className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors relative z-10 group/link"
-                  >
-                    <span>{language["read_more"] || "Read More"}</span>
-                    <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform" />
-                  </Link>
                 </div>
-              </article>
-            ))}
-        </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </ul>
       </div>
     </section>
-  )
+  );
 }

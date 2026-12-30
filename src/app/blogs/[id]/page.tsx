@@ -230,7 +230,7 @@ export default function BlogDetail() {
               {/* Styled Blockquote */}
               <blockquote className="my-10 relative">
                 <div className="absolute top-0 left-0 w-8 h-8 -mt-2 -ml-2 text-blue-500/20 dark:text-blue-400/20 scale-[2]">
-                  "
+                  &quot;
                 </div>
                 <p className="relative z-10 text-xl md:text-2xl font-serif italic text-gray-800 dark:text-gray-200 leading-relaxed px-6 md:px-10 py-6 bg-gradient-to-r from-blue-50 to-transparent dark:from-blue-900/10 dark:to-transparent rounded-r-2xl border-l-4 border-blue-500">
                   {language[post.quoteKey] || post.quoteKey}

@@ -1,139 +1,239 @@
 "use client";
 
-import React from "react";
-import TyperEffect from "./TyperEffect";
+import { motion } from "framer-motion";
 import Image from "next/image";
-import { FaLocationDot } from "react-icons/fa6";
-import { FaCheck } from "react-icons/fa6";
-import SocialLinks from "./SocialLinks";
-import "./LandingPage.css"
-import Head from "next/head";
-import coverimg from "../../../../public/coverImgSvg.svg";
-import { FaCode, FaLightbulb, FaRocket } from "react-icons/fa";
-import { Code, Lightbulb, Rocket } from "lucide-react";
-import { usePerformance } from "@/contexts/PerformanceContext";
+import { ArrowUpRight } from "lucide-react";
+import { Fragment, useEffect, useRef, type MouseEvent } from "react";
+import { FiGithub, FiLinkedin } from "react-icons/fi";
+import { useParticleBurst } from "../ui/ParticleBurst";
+import { EASE_OUT, scrollToSection, useCalmMotion } from "../ui/motion";
+import SystemTopology from "./SystemTopology";
+import "./hero.css";
 
-function LandingPage({ language }: any) {
-  const { isLowPerformance } = usePerformance();
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ */
+const COPY = {
+  headlineLead: "I build software and AI products that hold up in",
+  headlineAccent: "production.",
+  intro:
+    "4+ years taking products from architecture to launch: full-stack apps, real-time services and LLM pipelines. Right now I lead AI workflows and AWS infrastructure.",
+  ctaWork: "See my work",
+  ctaContact: "Get in touch",
+};
+
+const STACK = [
+  "React", "Next.js", "WebSockets", "Node.js", "NestJS", "TypeScript", "Python", "PostgreSQL", "Kafka",
+  "AWS", "Docker", "LangChain", "RAG", "LLM integration", "Vector search", "Embeddings", "AWS Bedrock",
+  "Fine-tuning", "Computer vision",
+];
+
+const SOCIALS = [
+  { href: "https://github.com/Baf-03", label: "GitHub", Icon: FiGithub },
+  { href: "https://www.linkedin.com/in/bilal-ahmed-a94229241/", label: "LinkedIn", Icon: FiLinkedin },
+];
+
+/** Words rise out of a clipping mask, one after another. */
+function MaskedWords({ text, calm, start, step = 0.045 }: { text: string; calm: boolean; start: number; step?: number }) {
   return (
     <>
-      <Head>
-        <title>Bilal Ahmed - Software Engineer | Karachi, PK</title>
-        <meta
-          name="description"
-          content="Bilal Ahmed is a skilled Software Engineer based in Karachi, Pakistan. Explore his portfolio and services. Available for jobs."
-        />
-        <meta
-          name="keywords"
-          content="Bilal Ahmed, web developer, Karachi, Pakistan, portfolio, services, jobs"
-        />
-        <link rel="icon" type="image/png" href="../../favicon.ico" />
-      </Head>
-
-      <div
-        id="about"
-        className={`w-full flex flex-wrap overflow-x-hidden  lg:overflow-x-visible justify-center mt-[15%] sm:mt-[8%] md:mt-[5%] items-center border-gray-900 border-b-[1px] pb-[100px] min-h-[80vh] relative dark-theme-bg `}
-      >
-        <div
-          className="ps-2 textside w-[100%] md:text-start md:w-[100vw] lg:w-[50%] xl:w-[60%] z-30"
-          data-aos="fade-right"
-          data-aos-offset="300"
-          data-aos-easing="ease-in-sine"
-        >
-          <h3 className="text-lg md:text-xl lg:text-2xl mb-4 font-semibold mt-12 bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-teal-400">
-            {language["welcome_to_my_world"]}
-          </h3>
-          <h1 className="font-bold mt-3 text-[1.8rem] lg:text-[2.5rem] xl:text-[3rem] text-highlight">
-            <div className="flex text-[1.8rem] md:text-[2.5rem] lg:text-[2rem] xl:text-[2.5rem] 3xl:text-[4.2rem]">
-              {language["hi"]},
-            </div>{" "}
-            <span className="imintro 3xl:text-[4rem]">{language["im_bilal_ahmed"]} </span>
-            <span className="backgroundimage 3xl:text-[4.2rem]">
-              <strong className="font-bold">{language["bilal_ahmed"]}</strong>
-            </span>
-          </h1>
-          <div className="flex font-bold text-[2.2rem] 3xl:text-[4.2rem] text-highlight">
-            {isLowPerformance ? (
-              <span className="text-blue-500">Software Engineer</span>
-            ) : (
-              <TyperEffect />
-            )}
-          </div>
-          <div className="w-[90%] text-[0.85rem] font-[400]  md:font-[20] pt-5 text-start md:pe-5 md:m-0 md:break-normal xl:text-[1.2rem] 3xl:text-[1.5rem] md:w-[90%] leading-6 3xl:leading-10 text-highlight 3xl:mt-3 ">
-            <ul className="space-y-4">
-              <li className="flex items-center">
-                <span className="bg-blue-500/10 p-2 rounded-full mr-3 flex-shrink-0 ">
-                  <Lightbulb className="text-blue-500 w-5 h-5" />
-                </span>
-                <span>
-                  <strong className="text-blue-500 font-medium">{language["years_of_experience"]}</strong>{" "}
-                  {language["experience_description"]}
-                </span>
-              </li>
-              <li className="flex items-center">
-                <span className="bg-blue-500/10 p-2 rounded-full mr-3 flex-shrink-0">
-                  <Code className="text-blue-500 w-5 h-5" />
-                </span>
-                <span>
-                  {language["expertise_in_clean_code"]}{" "}
-                  <strong className="text-blue-500 font-medium">{language["user_friendly_experiences"]}</strong>
-                </span>
-              </li>
-              <li className="flex items-center">
-                <span className="bg-blue-500/10 p-2 rounded-full mr-3 flex-shrink-0">
-                  <Rocket className="text-blue-500 w-5 h-5" />
-                </span>
-                <span>
-                  {language["passionate_about_problem_solving"]},{" "}
-                  <strong className="text-blue-500 font-medium">{language["leadership"]}</strong>, {language["and_leveraging"] || "and leveraging"}{" "}
-                  <strong className="text-blue-500 font-medium">{language["cutting_edge_technologies"]}</strong>
-                </span>
-              </li>
-            </ul>
-            <div className="mt-5 flex gap-5  md:mt-12">
-              <div className="flex items-center gap-2 text-blue-400 bg-blue-500/10 px-4 py-2 rounded-full">
-                <FaLocationDot />
-                <span className="font-bold text-sm md:text-base">{language["karachi_pk"]}</span>
-              </div>
-              <div className="flex items-center gap-2 text-blue-400 bg-blue-500/10 px-4 py-2 rounded-full">
-                <FaCheck />
-                <span className="font-bold text-sm md:text-base">{language["available_for_jobs"]}</span>
-              </div>
-            </div>
-
-            <div className="mt-[15%]">
-              <p className="text-sm md:text-base text-gray-500 dark:text-gray-400 mb-3">
-                {language["check_my_work"] || "Check out my work & connect with me"}
-              </p>
-              <div className="flex gap-6 items-center text-[2rem] md:text-[3rem] 3xl:text-[4.2rem] lg:gap-11">
-                <SocialLinks />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="imageside mt-10 w-full sm:w-[70%] flex justify-center relative rounded-lg ml-0 lg:mt-0 lg:ml-[5%] md:w-[50%] lg:w-[45%] xl:w-[35%]">
-          <div className="relative w-full aspect-square max-w-md">
-            <div className={`absolute -inset-4 bg-gradient-to-r from-blue-500/20 to-teal-400/20 rounded-full blur-3xl opacity-50 ${!isLowPerformance && "animate-pulse"}`}></div>
-            <Image
-              src={coverimg}
-              alt="Bilal portfolio"
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-contain relative z-10"
-              priority
-            />
-          </div>
-          <div className="floating-icons z-99">
-            <div className="icon icon1"></div>
-            <div className="icon icon2"></div>
-            <div className="icon icon3"></div>
-            <div className="icon icon4"></div>
-          </div>
-
-        </div>
-      </div>
+      {text.split(" ").map((word, i, all) => (
+        <Fragment key={i}>
+          <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+            <motion.span
+              className="inline-block will-change-transform"
+              initial={calm ? { opacity: 0 } : { y: "110%" }}
+              animate={calm ? { opacity: 1 } : { y: "0%" }}
+              transition={calm ? { duration: 0.3 } : { duration: 0.9, delay: start + i * step, ease: EASE_OUT }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {i < all.length - 1 ? " " : null}
+        </Fragment>
+      ))}
     </>
+  );
+}
+
+
+function LandingPage(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
+  const { burst, burstFromEvent, layer } = useParticleBurst({ disabled: calm });
+  const accentEnd = useRef<HTMLSpanElement>(null);
+
+  const headlineWords = COPY.headlineLead.split(" ").length;
+  const accentStart = 0.15 + headlineWords * 0.045;
+  const underlineDelay = accentStart + 0.35;
+  const underlineDuration = 0.8;
+
+  // The one "burst" moment: sparks fly off the end of the underline as it finishes drawing.
+  useEffect(() => {
+    if (calm) return;
+    const timer = setTimeout(() => {
+      const rect = accentEnd.current?.getBoundingClientRect();
+      if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) return;
+      burst(rect.right, rect.bottom, { count: 12, spread: 70 });
+    }, (underlineDelay + underlineDuration - 0.1) * 1000);
+    return () => clearTimeout(timer);
+  }, [calm, burst, underlineDelay]);
+
+  const goTo = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    burstFromEvent(e, { count: 14, spread: 80 });
+    // Lower sections are lazy-loaded; if the target is not mounted yet, the hash link still navigates.
+    if (scrollToSection(id, calm)) e.preventDefault();
+  };
+
+  const fadeUp = (delay: number) =>
+    calm
+      ? { initial: { opacity: 0 }, animate: { opacity: 1 }, transition: { duration: 0.3 } }
+      : {
+          initial: { opacity: 0, y: 16 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.8, delay, ease: EASE_OUT },
+        };
+
+  return (
+    <section
+      id="about"
+      dir="ltr"
+      lang="en"
+      className={`relative isolate w-full pt-28 text-stone-900 dark:text-stone-100 sm:pt-32 lg:pt-36 ${calm ? "hero-calm" : ""}`}
+    >
+      <div className="relative mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
+        {/* headline */}
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] xl:gap-16">
+        <div className="min-w-0">
+        <h1 className="max-w-[14ch] text-[clamp(2.25rem,4.6vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+          <MaskedWords text={COPY.headlineLead} calm={calm} start={0.15} />{" "}
+          <span className="relative inline-block whitespace-nowrap">
+            <MaskedWords text={COPY.headlineAccent} calm={calm} start={accentStart} />
+            <svg
+              aria-hidden
+              viewBox="0 0 300 12"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -bottom-[0.06em] left-0 h-[0.16em] w-full overflow-visible text-blue-600 dark:text-blue-400"
+            >
+              <motion.path
+                d="M2 8 C 60 3, 140 2, 200 5 S 280 9, 298 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                initial={calm ? { pathLength: 1, opacity: 0 } : { pathLength: 0 }}
+                animate={calm ? { pathLength: 1, opacity: 1 } : { pathLength: 1 }}
+                transition={calm ? { duration: 0.3 } : { duration: underlineDuration, delay: underlineDelay, ease: [0.65, 0, 0.35, 1] }}
+              />
+            </svg>
+            <span ref={accentEnd} aria-hidden className="absolute bottom-0 right-0 h-px w-px" />
+          </span>
+        </h1>
+          {/* intro + actions */}
+          <div className="mt-10">
+            <motion.p
+              {...fadeUp(accentStart + 0.2)}
+              className="max-w-[34rem] text-lg leading-relaxed text-stone-600 dark:text-stone-400 sm:text-xl sm:leading-relaxed"
+            >
+              {COPY.intro}
+            </motion.p>
+
+            <motion.div {...fadeUp(accentStart + 0.3)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <motion.a
+                href="#work"
+                onClick={goTo("work")}
+                whileTap={calm ? undefined : { scale: 0.97 }}
+                className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-stone-900 px-6 text-[0.95rem] font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-stone-200 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400 dark:focus-visible:ring-offset-[#1c1e21]"
+              >
+                {COPY.ctaWork}
+                <ArrowUpRight
+                  aria-hidden
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </motion.a>
+
+              <a
+                href="#contact"
+                onClick={goTo("contact")}
+                className="hero-link pb-0.5 text-[0.95rem] font-medium outline-none focus-visible:text-blue-600"
+              >
+                {COPY.ctaContact}
+              </a>
+
+              <span className="flex items-center gap-1">
+                {SOCIALS.map(({ href, label, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    onClick={(e) => burstFromEvent(e, { count: 8, spread: 50 })}
+                    className="grid h-11 w-11 place-items-center rounded-full text-lg text-stone-500 outline-none transition-colors hover:bg-stone-900/5 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-stone-400 dark:hover:bg-white/10 dark:hover:text-white"
+                  >
+                    <Icon aria-hidden />
+                  </a>
+                ))}
+              </span>
+            </motion.div>
+
+            {/* certification proof, right under the actions */}
+            <motion.a
+              href="#education"
+              onClick={(e) => {
+                if (scrollToSection("education", calm)) e.preventDefault();
+              }}
+              {...fadeUp(accentStart + 0.45)}
+              className="group mt-10 inline-flex items-center gap-3 rounded-full border border-stone-900/10 bg-white/60 py-1.5 pl-1.5 pr-4 outline-none backdrop-blur transition-colors hover:border-stone-900/25 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25"
+            >
+              <Image src="/certs/aws-saa-badge.png" alt="" width={36} height={36} className="h-9 w-9 transition-transform duration-500 group-hover:rotate-[-8deg]" />
+              <span className="leading-tight">
+                <span className="block text-sm font-semibold">AWS Certified Solutions Architect</span>
+                <span className="block text-xs text-stone-500 dark:text-stone-400">Associate · 2026</span>
+              </span>
+            </motion.a>
+          </div>
+        </div>
+        <SystemTopology calm={calm} />
+        </div>
+
+        {/* scroll cue: tells visitors there is more below */}
+        <motion.a
+          href="#why-choose-me"
+          onClick={(e) => {
+            if (scrollToSection("why-choose-me", calm)) e.preventDefault();
+          }}
+          {...fadeUp(accentStart + 0.9)}
+          className="group mx-auto mt-14 flex w-fit flex-col items-center gap-3 text-stone-500 outline-none transition-colors hover:text-stone-900 focus-visible:text-blue-600 dark:text-stone-400 dark:hover:text-white"
+        >
+          <span aria-hidden className="relative flex h-10 w-6 justify-center rounded-full border-[1.5px] border-current pt-2">
+            <span className="hero-scroll-dot h-2 w-[3px] rounded-full bg-current" />
+          </span>
+          <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em]">Scroll to explore</span>
+        </motion.a>
+      </div>
+
+      {/* stack marquee */}
+      <motion.div
+        {...fadeUp(accentStart + 0.8)}
+        className="hero-marquee mt-16 overflow-hidden border-y border-stone-900/10 py-5 dark:border-white/10 sm:mt-20"
+      >
+        <p className="sr-only">Tech stack: {STACK.join(", ")}</p>
+        <div aria-hidden className="hero-marquee__inner">
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="flex shrink-0 items-center">
+              {STACK.map((tech) => (
+                <li key={tech} className="flex items-center whitespace-nowrap text-lg font-medium text-stone-500 dark:text-stone-400 sm:text-xl">
+                  <span className="px-6">{tech}</span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-blue-600/60 dark:bg-blue-400/60" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </motion.div>
+
+      {layer}
+    </section>
   );
 }
 

@@ -1,0 +1,95 @@
+/* Landing hero. Animations use transform/opacity only. */
+
+/* Stack marquee: two identical tracks, the wrapper moves by exactly one track. */
+.hero-marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.hero-marquee__inner {
+  display: flex;
+  width: max-content;
+  animation: hero-marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.hero-marquee:hover .hero-marquee__inner {
+  animation-play-state: paused;
+}
+
+@keyframes hero-marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* Text link underline that grows from the start edge. */
+.hero-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-link:hover,
+.hero-link:focus-visible {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+
+.hero-pulse {
+  animation: hero-pulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes hero-pulse {
+  0% { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+.hero-calm .hero-marquee__inner,
+.hero-calm .hero-pulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee__inner,
+  .hero-pulse {
+    animation: none;
+  }
+}
+
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+.topo-blink {
+  animation: topo-blink 3.2s ease-in-out infinite;
+}
+
+@keyframes topo-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo-blink { animation: none; }
+}
+
+
+.hero-scroll-dot {
+  animation: hero-scroll 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes hero-scroll {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}
+
+.hero-calm .hero-scroll-dot { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-dot { animation: none; }
+}
+

@@ -4,10 +4,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Introduction from "@/app/Components/LandingPage/LandingPage";
 import TechUsed from "./Components/TechnologiesUsed";
-const Projects = dynamic(() => import("./Components/Projects/Projects"), {
-  loading: () => <div className="py-24 text-center">Loading projects...</div>,
-  ssr: false,
-});
+// Projects section hidden for now. Re-enable by restoring the import and <Projects /> below.
 const Footer = dynamic(() => import("./Components/Footer/Footer"), {
   loading: () => <div className="py-12 text-center">Loading footer...</div>,
   ssr: false,
@@ -119,19 +116,17 @@ function HomeContent() {
       <PerformancePopup show={showPopup} onClose={() => setShowPopup(false)} />
       <AnimatedBackground />
       <main className={`transition-colors duration-500 ${loading ? "opacity-0" : "transition-opacity duration-700 opacity-100"}`}>
-        <div className="w-[98%] lg:w-[94%] xl:w-[90vw] m-auto flex flex-col gap-12 justify-center items-center mt-2">
-          <Introduction language={language} />
-          <FeatureCarousel language={language} />
-          <NeedofSp language={language} />
-          <Projects language={language} />
-          <TechUsed language={language} />
-          <ExperiencePreview language={language} />
-          <NpmPackage language={language} />
-          <Education language={language} />
-          <TestimonialSlider language={language} />
-          <Blogs language={language} />
-          <ContactForm language={language} />
-        </div>
+        <Introduction language={language} />
+        <FeatureCarousel language={language} />
+        <NeedofSp language={language} />
+        <TechUsed language={language} />
+        <ExperiencePreview language={language} />
+        <NpmPackage language={language} />
+        <Education language={language} />
+        <TestimonialSlider language={language} />
+        <Blogs language={language} />
+        <ContactForm language={language} />
+        {/* <Projects language={language} /> */}
         <Footer language={language} />
         <FloatingButtons />
         {/* bottom portfolio message removed per request */}

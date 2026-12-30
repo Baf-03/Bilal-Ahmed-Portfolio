@@ -1,310 +1,192 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { Handshake, Lightbulb, BarChart, Star, Target, Code, Shield, Clock, ChevronLeft, ChevronRight } from "lucide-react";
-import { usePerformance } from "@/contexts/PerformanceContext";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { EASE_OUT, useCalmMotion } from "../ui/motion";
 
-const featuresData = [
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ */
+const COPY = {
+  label: "How I work",
+  heading: "Engineering that holds up when real users arrive.",
+  intro:
+    "The habits behind the products I ship. Less about frameworks, more about what keeps a system fast, correct and easy to change a year later.",
+};
+
+const PRINCIPLES = [
   {
-    titleKey: "feature_ontime_delivery",
-    descriptionKey: "feature_ontime_delivery_description",
-    icon: Clock,
-    color: "from-blue-500 to-indigo-500",
+    title: "Design for scale before it hurts",
+    body: "Queues, load balancing and indexed queries planned up front, so a traffic spike is a graph, not an outage.",
+    tags: ["Kafka", "Load balancing", "Query tuning"],
   },
   {
-    titleKey: "feature_reliable_secure",
-    descriptionKey: "feature_reliable_secure_description",
-    icon: Shield,
-    color: "from-emerald-500 to-teal-500",
+    title: "AI that earns its place",
+    body: "LLMs, RAG and vector search wired into real workflows, with fallbacks for when a model is slow or wrong.",
+    tags: ["RAG", "Vector search", "Model fallback"],
   },
   {
-    titleKey: "feature_support",
-    descriptionKey: "feature_support_description",
-    icon: Handshake,
-    color: "from-orange-500 to-amber-500",
+    title: "Own the whole path",
+    body: "Schema, APIs, UI, deployment and access control. Fewer hand-offs means fewer things fall through the cracks.",
+    tags: ["Full stack", "RBAC", "Real-time"],
   },
   {
-    titleKey: "feature_results_driven",
-    descriptionKey: "feature_results_driven_description",
-    icon: Target,
-    color: "from-rose-500 to-pink-500",
-  },
-  {
-    titleKey: "feature_innovative",
-    descriptionKey: "feature_innovative_description",
-    icon: Lightbulb,
-    color: "from-purple-500 to-violet-500",
-  },
-  {
-    titleKey: "feature_data_strategy",
-    descriptionKey: "feature_data_strategy_description",
-    icon: BarChart,
-    color: "from-cyan-500 to-blue-500",
-  },
-  {
-    titleKey: "feature_client_satisfaction",
-    descriptionKey: "feature_client_satisfaction_description",
-    icon: Star,
-    color: "from-yellow-400 to-orange-400",
-  },
-  {
-    titleKey: "feature_tailored_solutions",
-    descriptionKey: "feature_tailored_solutions_description",
-    icon: Code,
-    color: "from-indigo-500 to-purple-500",
+    title: "Ship, observe, harden",
+    body: "CI/CD, containers and proper logging from day one, so problems are found by dashboards before users.",
+    tags: ["CI/CD", "Docker", "Grafana + Loki"],
   },
 ];
 
-const FeatureCard = React.memo(({ feature }: { feature: any }) => {
-  const Icon = feature.icon;
-  return (
-    <div className="relative group h-full">
-      {/* Gradient Border Effect on hover */}
-      <div className={`absolute -inset-0.5 bg-gradient-to-r ${feature.color} rounded-3xl opacity-0 group-hover:opacity-100 blur transition-opacity duration-500`} />
+const pad = (n: number) => String(n).padStart(2, "0");
 
-      <div className="relative bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-3xl p-6 md:p-8 h-full border border-gray-200/50 dark:border-gray-700/50 shadow-xl shadow-gray-200/40 dark:shadow-black/20">
-        {/* Decorative Corner Gradient */}
-        <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${feature.color} opacity-10 rounded-tr-3xl rounded-bl-full`} />
+function WhyChooseMe(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
+  const listRef = useRef<HTMLOListElement>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const [active, setActive] = useState(0);
 
-        {/* Icon */}
-        <div className={`relative w-14 h-14 bg-gradient-to-br ${feature.color} rounded-2xl flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300`}>
-          <Icon className="w-7 h-7 text-white" />
-        </div>
+  // Progress through the list, smoothed with a spring.
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 60%", "end 60%"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
 
-        {/* Content */}
-        <h3 className="text-lg md:text-xl font-bold mb-3 text-gray-900 dark:text-white">
-          {feature.title}
-        </h3>
-        <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm md:text-base">
-          {feature.description}
-        </p>
-      </div>
-    </div>
-  );
-});
-
-FeatureCard.displayName = "FeatureCard";
-
-const FeatureCarousel = React.memo(({ language }: any) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [cardWidth, setCardWidth] = useState(320);
-  const [isRTL, setIsRTL] = useState(false);
-
-  // Check RTL once on mount
+  // The item crossing the middle band of the viewport is the active one.
   useEffect(() => {
-    setIsRTL(document.documentElement.dir === 'rtl');
-  }, []);
-  const autoScrollRef = useRef<NodeJS.Timeout | null>(null);
-  const touchStartX = useRef<number>(0);
-  const { isLowPerformance } = usePerformance();
-
-  // Memoize features list with translated content
-  const features = useMemo(() => {
-    const baseFeatures = isLowPerformance ? featuresData.slice(0, 5) : featuresData;
-    return baseFeatures.map(feature => ({
-      ...feature,
-      title: language[feature.titleKey] || feature.titleKey,
-      description: language[feature.descriptionKey] || feature.descriptionKey,
-    }));
-  }, [isLowPerformance, language]);
-
-  const totalItems = features.length;
-  const gap = 32; // gap-8 = 32px
-
-  // Update card width based on screen size
-  useEffect(() => {
-    const updateCardWidth = () => {
-      if (window.innerWidth < 640) {
-        // Mobile: full width minus padding
-        setCardWidth(window.innerWidth - 80);
-      } else if (window.innerWidth < 768) {
-        // Small tablet
-        setCardWidth(320);
-      } else {
-        // Desktop
-        setCardWidth(380);
-      }
-    };
-
-    updateCardWidth();
-    window.addEventListener('resize', updateCardWidth);
-    return () => window.removeEventListener('resize', updateCardWidth);
-  }, []);
-
-  const itemWidth = cardWidth + gap;
-
-  // Clear auto-scroll timer
-  const clearAutoScroll = useCallback(() => {
-    if (autoScrollRef.current) {
-      clearInterval(autoScrollRef.current);
-      autoScrollRef.current = null;
-    }
-  }, []);
-
-  // Start auto-scroll
-  const startAutoScroll = useCallback(() => {
-    if (isLowPerformance) return; // Disable auto-scroll on low-spec devices
-
-    clearAutoScroll();
-    autoScrollRef.current = setInterval(() => {
-      if (!isPaused) {
-        setCurrentIndex(prev => (prev + 1) % totalItems);
-      }
-    }, 4000);
-  }, [clearAutoScroll, isPaused, totalItems, isLowPerformance]);
-
-  // Handle navigation
-  const goToNext = useCallback(() => {
-    setCurrentIndex(prev => (prev + 1) % totalItems);
-    startAutoScroll();
-  }, [totalItems, startAutoScroll]);
-
-  const goToPrev = useCallback(() => {
-    setCurrentIndex(prev => (prev - 1 + totalItems) % totalItems);
-    startAutoScroll();
-  }, [totalItems, startAutoScroll]);
-
-  // Touch handlers
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartX.current = e.touches[0].clientX;
-    setIsPaused(true);
-  }, []);
-
-  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
-    const touchEndX = e.changedTouches[0].clientX;
-    const diff = touchStartX.current - touchEndX;
-
-    if (Math.abs(diff) > 50) {
-      if (isRTL) {
-        if (diff < 0) {
-          goToNext();
-        } else {
-          goToPrev();
+    const items = itemRefs.current.filter(Boolean) as HTMLLIElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.index));
         }
-      } else {
-        if (diff > 0) {
-          goToNext();
-        } else {
-          goToPrev();
-        }
-      }
-    }
-    setIsPaused(false);
-  }, [goToNext, goToPrev, isRTL]);
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
-  // Initialize auto-scroll
-  useEffect(() => {
-    startAutoScroll();
-    return () => clearAutoScroll();
-  }, [startAutoScroll, clearAutoScroll]);
-
-  // Handle mouse enter/leave for pause
-  const handleMouseEnter = useCallback(() => setIsPaused(true), []);
-  const handleMouseLeave = useCallback(() => setIsPaused(false), []);
-
-  // Calculate transform
-  const transformStyle = useMemo(() => {
-    const translateValue = isRTL
-      ? currentIndex * itemWidth
-      : -(currentIndex * itemWidth);
-
-    return {
-      transform: `translateX(${translateValue}px)`,
-      transition: 'transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1)',
-      willChange: 'transform',
-    };
-  }, [currentIndex, itemWidth, isRTL]);
+  const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
+  const reveal = (delay = 0) =>
+    calm
+      ? { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport, transition: { duration: 0.3 } }
+      : {
+          initial: { opacity: 0, y: 28 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport,
+          transition: { duration: 0.9, delay, ease: EASE_OUT },
+        };
 
   return (
-    <section className="py-12 md:py-24 px-2 md:px-4 w-full relative overflow-hidden" id="why-choose-me">
-      <div className="max-w-7xl mx-auto relative z-10">
-        {/* Section Heading */}
-        <div className="text-center mb-8 md:mb-16 px-4">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 md:px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 mb-4 md:mb-6">
-            <div className={`w-2 h-2 rounded-full bg-purple-500 ${!isLowPerformance && "animate-pulse"}`} />
-            <span className="text-xs md:text-sm font-medium text-purple-600 dark:text-purple-400">
-              {language["stats_badge"] || "Why Work With Me"}
-            </span>
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6">
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-teal-400">
-              {language["why_choose_me"]}
-            </span>
-          </h2>
-          <p className="text-base md:text-lg lg:text-xl max-w-2xl mx-auto text-gray-600 dark:text-gray-400 leading-relaxed">
-            {language["what_sets_me_apart"] || "What sets me apart as your developer"}
-          </p>
-        </div>
-
-        {/* Features Carousel */}
-        <div
-          className="relative  md:px-16"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-        >
-          {/* Navigation Arrows - Styled like Client Stories */}
-          <button
-            onClick={isRTL ? goToNext : goToPrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-500 to-teal-400 rounded-full shadow-lg shadow-blue-500/25 flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-110 active:scale-95"
-            aria-label={isRTL ? "Next" : "Previous"}
+    <section
+      id="why-choose-me"
+      dir="ltr"
+      lang="en"
+      className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
+    >
+      <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24 lg:px-12 2xl:px-16">
+        {/* pinned heading column */}
+        <div className="lg:sticky lg:top-28 lg:self-start lg:py-6">
+          <motion.p
+            {...reveal()}
+            className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400"
           >
-            {isRTL ? <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-white" /> : <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-white" />}
-          </button>
-
-          <button
-            onClick={isRTL ? goToPrev : goToNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-blue-500 to-teal-400 rounded-full shadow-lg shadow-blue-500/25 flex items-center justify-center hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-110 active:scale-95"
-            aria-label={isRTL ? "Previous" : "Next"}
+            {COPY.label}
+          </motion.p>
+          <motion.h2
+            {...reveal(0.08)}
+            className="mt-5 max-w-[16ch] text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold leading-[1.1] tracking-[-0.03em]"
           >
-            {isRTL ? <ChevronLeft className="w-5 h-5 md:w-6 md:h-6 text-white" /> : <ChevronRight className="w-5 h-5 md:w-6 md:h-6 text-white" />}
-          </button>
+            {COPY.heading}
+          </motion.h2>
+          <motion.p
+            {...reveal(0.16)}
+            className="mt-5 max-w-md leading-relaxed text-stone-600 dark:text-stone-400 sm:text-lg"
+          >
+            {COPY.intro}
+          </motion.p>
 
-          {/* Carousel Container */}
-          <div className="overflow-hidden mx-6 md:mx-10">
-            <div
-              className="flex gap-8 py-4"
-              style={transformStyle}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
-            >
-              {features.map((feature, index) => (
-                <div
-                  key={`feature-${index}`}
-                  className="flex-shrink-0"
-                  style={{ width: cardWidth }}
+          {/* progress, desktop only (on mobile the list reads top to bottom) */}
+          <motion.div {...reveal(0.24)} aria-hidden className="mt-12 hidden items-center gap-4 lg:flex">
+            <span className="relative grid h-5 overflow-hidden font-mono text-sm tabular-nums">
+              {PRINCIPLES.map((_, i) => (
+                <motion.span
+                  key={i}
+                  className="col-start-1 row-start-1"
+                  initial={false}
+                  animate={{ y: `${(i - active) * 100}%`, opacity: i === active ? 1 : 0 }}
+                  transition={calm ? { duration: 0 } : { duration: 0.5, ease: EASE_OUT }}
                 >
-                  <FeatureCard feature={feature} />
-                </div>
+                  {pad(i + 1)}
+                </motion.span>
               ))}
-            </div>
-          </div>
-
-          {/* Dot Indicators - Styled like Client Stories */}
-          <div className="flex justify-center items-center gap-3 mt-8">
-            {features.map((_, index) => (
-              <button
-                key={`dot-${index}`}
-                onClick={() => {
-                  setCurrentIndex(index);
-                  startAutoScroll();
-                }}
-                className={`transition-all duration-300 rounded-full ${index === currentIndex
-                  ? 'w-10 h-3 bg-gradient-to-r from-blue-500 to-teal-400'
-                  : 'w-3 h-3 bg-gray-300 dark:bg-gray-600 hover:bg-blue-300 dark:hover:bg-blue-700'
-                  }`}
-                aria-label={`Go to slide ${index + 1}`}
+            </span>
+            <span className="relative h-px w-40 bg-stone-900/15 dark:bg-white/15">
+              <motion.span
+                className="absolute inset-0 origin-left bg-blue-600 dark:bg-blue-400"
+                style={{ scaleX: calm ? scrollYProgress : progress }}
               />
-            ))}
-          </div>
+            </span>
+            <span className="font-mono text-sm tabular-nums text-stone-400 dark:text-stone-500">{pad(PRINCIPLES.length)}</span>
+          </motion.div>
         </div>
+
+        {/* principles */}
+        <ol ref={listRef} className="relative lg:pb-[20vh]">
+          {PRINCIPLES.map((p, i) => {
+            const isActive = active === i;
+            return (
+              <li
+                key={p.title}
+                ref={(el) => {
+                  itemRefs.current[i] = el;
+                }}
+                data-index={i}
+                className="relative"
+              >
+                <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-stone-900/10 dark:bg-white/10" />
+                <motion.span
+                  aria-hidden
+                  className="absolute left-0 top-0 h-px w-full origin-left bg-blue-600 dark:bg-blue-400"
+                  initial={false}
+                  animate={{ scaleX: isActive ? 1 : 0 }}
+                  transition={calm ? { duration: 0 } : { duration: 0.7, ease: EASE_OUT }}
+                />
+
+                <motion.div {...reveal()}>
+                  <div
+                    className={`grid grid-cols-[2.25rem_1fr] gap-x-4 py-9 transition-opacity duration-500 sm:grid-cols-[3.5rem_1fr] sm:py-12 lg:min-h-[38vh] ${
+                      isActive ? "opacity-100" : "lg:opacity-40"
+                    }`}
+                  >
+                    <span
+                      className={`pt-1.5 font-mono text-sm tabular-nums transition-colors duration-500 ${
+                        isActive ? "text-blue-600 dark:text-blue-400" : "text-stone-400 dark:text-stone-500"
+                      }`}
+                    >
+                      {pad(i + 1)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{p.title}</h3>
+                      <p className="mt-3 max-w-xl leading-relaxed text-stone-600 dark:text-stone-400">{p.body}</p>
+                      <ul className="mt-5 flex flex-wrap gap-2">
+                        {p.tags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="rounded-full border border-stone-900/10 px-3 py-1 text-xs font-medium text-stone-600 dark:border-white/10 dark:text-stone-400"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </motion.div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
-});
+}
 
-FeatureCarousel.displayName = "FeatureCarousel";
-
-export default FeatureCarousel;
+export default WhyChooseMe;

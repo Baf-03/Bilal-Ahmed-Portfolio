@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 const withMT = require("@material-tailwind/react/utils/withMT");
+const twColors = require("tailwindcss/colors");
 const config: Config = withMT({
   darkMode: 'class',
   content: [
@@ -9,6 +10,13 @@ const config: Config = withMT({
   ],
   theme: {
     extend: {
+      // withMT replaces the default palette; restore the scales used by newer components.
+      colors: {
+        stone: twColors.stone,
+        zinc: twColors.zinc,
+        emerald: twColors.emerald,
+        sky: twColors.sky,
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react"
 import { FaWhatsapp } from "react-icons/fa"
 import Script from "next/script"
 
-declare global {
+declare module "react" {
   namespace JSX {
     interface IntrinsicElements {
       "zapier-interfaces-chatbot-embed": React.DetailedHTMLProps<

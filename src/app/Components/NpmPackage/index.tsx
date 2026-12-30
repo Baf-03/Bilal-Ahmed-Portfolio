@@ -1,225 +1,273 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-    Package,
-    Terminal,
-    Copy,
-    Check,
-    ExternalLink,
-    Zap,
-    Database,
-    Shield,
-    Radio,
-    CreditCard,
-    Cloud,
-    Github,
-    Download,
-    Code2,
-    Sparkles,
-    Rocket
-} from "lucide-react";
-import Link from "next/link";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { FiGithub } from "react-icons/fi";
+import { SiNpm } from "react-icons/si";
+import { useParticleBurst } from "../ui/ParticleBurst";
+import { EASE_OUT, useCalmMotion } from "../ui/motion";
 
-const features = [
-    { icon: <Zap className="w-5 h-5" />, name: "Express 5", desc: "Async error handling" },
-    { icon: <Code2 className="w-5 h-5" />, name: "TypeScript", desc: "Full type safety" },
-    { icon: <Database className="w-5 h-5" />, name: "Prisma 7", desc: "PostgreSQL ORM" },
-    { icon: <Shield className="w-5 h-5" />, name: "Auth Ready", desc: "JWT, OTP, OAuth" },
-    { icon: <Radio className="w-5 h-5" />, name: "Socket.IO", desc: "Real-time communication" },
-    { icon: <CreditCard className="w-5 h-5" />, name: "Stripe", desc: "Payment integration" },
-    { icon: <Cloud className="w-5 h-5" />, name: "Cloudinary", desc: "Image uploads" },
-    { icon: <Package className="w-5 h-5" />, name: "Docker", desc: "Container ready" },
+/*
+ * English copy first. Localization will move these strings into the locale files.
+ */
+const COPY = {
+  label: "Open source",
+  heading: "create-baf-app",
+  intro:
+    "A production-ready Express and TypeScript backend in one command. The structure, auth and integrations I kept rebuilding for every project, packaged so nobody has to start from an empty folder.",
+  npm: "View on npm",
+  github: "Source on GitHub",
+  included: "What you get",
+  copy: "Copy command",
+  copied: "Copied",
+};
+
+const COMMAND = "npx create-baf-app my-app";
+
+const OUTPUT = [
+  { mark: "✔", text: "Express 5 + TypeScript, async error handling" },
+  { mark: "✔", text: "Prisma 7 with PostgreSQL" },
+  { mark: "✔", text: "Auth: JWT, OTP and OAuth" },
+  { mark: "✔", text: "Socket.IO, Stripe and Cloudinary wired in" },
+  { mark: "✔", text: "Dockerfile and compose setup" },
 ];
 
-export default function NpmPackage({ language }: { language: any }) {
-    const [copied, setCopied] = useState(false);
-    const installCommand = "npx create-baf-app my-app";
+const DONE = "cd my-app && npm run dev";
 
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(installCommand);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch (err) {
-            console.error("Failed to copy:", err);
-        }
-    };
+const FEATURES = [
+  { name: "Express 5", desc: "Async error handling built in" },
+  { name: "TypeScript", desc: "Typed end to end" },
+  { name: "Prisma 7", desc: "PostgreSQL schema and migrations" },
+  { name: "Auth", desc: "JWT, OTP and OAuth flows" },
+  { name: "Socket.IO", desc: "Real-time events" },
+  { name: "Stripe", desc: "Payments ready to configure" },
+  { name: "Cloudinary", desc: "Image uploads" },
+  { name: "Docker", desc: "Container and compose files" },
+];
 
-    return (
-        <section className="py-12 md:py-24 px-4 w-full" id="npm-package">
-            <div className="max-w-6xl mx-auto">
-                {/* Header */}
-                <div className="text-center mb-12 md:mb-16">
-                    {/* Badge */}
-                    <div className="inline-flex items-center gap-2 px-3 md:px-4 py-2 rounded-full bg-gradient-to-r from-blue-500/10 to-teal-500/10 border border-blue-500/20 mb-4 md:mb-6">
-                        <Package className="w-4 h-4 text-blue-500" />
-                        <span className="text-xs md:text-sm font-medium text-blue-600 dark:text-blue-400">
-                            {language["open_source"] || "Open Source Package"}
-                        </span>
-                    </div>
+const META = [
+  { k: "version", v: "1.0.1" },
+  { k: "license", v: "MIT" },
+];
 
-                    <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6">
-                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-teal-400">
-                            create-baf-app
-                        </span>
-                    </h2>
+/** Types the command, then prints the scaffold output. Every line is reserved up front, so nothing shifts. */
+function Terminal({ calm }: { calm: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -20% 0px" });
+  const [typed, setTyped] = useState(calm ? COMMAND.length : 0);
+  const [shown, setShown] = useState(calm ? OUTPUT.length + 1 : 0);
+  const { burstFromEvent, layer } = useParticleBurst({ disabled: calm });
+  const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-                    {/* Main Tagline */}
-                    <p className="text-base md:text-lg lg:text-xl max-w-3xl mx-auto text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
-                        {language["npm_description"] || "Create production-grade Backend Apps without Nest.js complications"}
-                    </p>
+  useEffect(() => {
+    if (calm) {
+      // motion was switched off (or the device was flagged slow) mid-way: show the final state
+      setTyped(COMMAND.length);
+      setShown(OUTPUT.length + 1);
+      return;
+    }
+    if (!inView) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let t = 350;
+    for (let i = 1; i <= COMMAND.length; i++) {
+      t += 38 + (COMMAND[i - 1] === " " ? 60 : 0);
+      timers.push(setTimeout(() => setTyped(i), t));
+    }
+    t += 450;
+    for (let i = 1; i <= OUTPUT.length + 1; i++) {
+      t += i === OUTPUT.length + 1 ? 420 : 260;
+      timers.push(setTimeout(() => setShown(i), t));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [calm, inView]);
 
-                    {/* Secondary Description */}
-                    <div className="flex items-center justify-center gap-2 text-sm md:text-base text-gray-500 dark:text-gray-500">
-                        <Rocket className="w-4 h-4 text-blue-500" />
-                        <span>Express + TypeScript boilerplate with a single command</span>
-                    </div>
-                </div>
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
-                {/* Main Card */}
-                <div className="relative group">
-                    {/* Gradient Border */}
-                    <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-teal-400 rounded-3xl opacity-75 blur-sm group-hover:opacity-100 transition-opacity duration-500" />
+  const copy = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    try {
+      await navigator.clipboard.writeText(COMMAND);
+      burstFromEvent(e, { count: 10, spread: 55 });
+      setCopied(true);
+      clearTimeout(resetTimer.current);
+      resetTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked: the command stays selectable in the terminal.
+    }
+  };
 
-                    <div className="relative bg-white dark:bg-gray-900 rounded-3xl p-6 md:p-10 shadow-2xl">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-                            {/* Left Side - Install & Info */}
-                            <div>
-                                {/* Quick Install */}
-                                <div className="mb-8">
-                                    <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                        <Terminal className="w-5 h-5 text-blue-500" />
-                                        Quick Start
-                                    </h3>
+  const typing = typed < COMMAND.length;
 
-                                    <div className="relative">
-                                        <div className="bg-gray-900 dark:bg-gray-800 rounded-xl p-4 font-mono text-sm md:text-base overflow-x-auto">
-                                            <div className="flex items-center gap-2 text-gray-400 mb-2">
-                                                <span className="text-teal-400">$</span>
-                                                <span className="text-gray-300"># Using npx (recommended)</span>
-                                            </div>
-                                            <div className="flex items-center justify-between gap-4">
-                                                <code className="text-blue-400 whitespace-nowrap">{installCommand}</code>
-                                                <button
-                                                    onClick={handleCopy}
-                                                    className="flex-shrink-0 p-2 rounded-lg bg-gray-700 hover:bg-gray-600 transition-colors"
-                                                    aria-label="Copy command"
-                                                >
-                                                    {copied ? (
-                                                        <Check className="w-4 h-4 text-teal-400" />
-                                                    ) : (
-                                                        <Copy className="w-4 h-4 text-gray-400" />
-                                                    )}
-                                                </button>
-                                            </div>
-                                        </div>
-                                        {copied && (
-                                            <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-sm text-teal-500 font-medium">
-                                                Copied to clipboard!
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
+  return (
+    <div ref={ref} className="overflow-hidden rounded-2xl border border-white/10 bg-[#111316] text-stone-300 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.6)]">
+      <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
+        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+        <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+        <span className="ml-2 font-mono text-xs text-stone-500">zsh · ~/projects</span>
+        <button
+          type="button"
+          onClick={copy}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs text-stone-400 outline-none transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <span className="relative grid h-3.5 w-3.5 place-items-center" aria-hidden>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={copied ? "ok" : "copy"}
+                initial={calm ? false : { opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+                transition={{ duration: 0.2 }}
+                className="col-start-1 row-start-1"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <span aria-live="polite">{copied ? COPY.copied : COPY.copy}</span>
+        </button>
+      </div>
 
-                                {/* Stats */}
-                                <div className="grid grid-cols-3 gap-4 mb-8">
-                                    <div className="text-center p-3 md:p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                                        <div className="text-xl md:text-2xl font-bold text-blue-500">v1.0.1</div>
-                                        <div className="text-xs md:text-sm text-gray-500 dark:text-gray-400">Version</div>
-                                    </div>
-                                    <div className="text-center p-3 md:p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                                        <div className="text-xl md:text-2xl font-bold text-blue-500">MIT</div>
-                                        <div className="text-xs md:text-sm text-gray-500 dark:text-gray-400">License</div>
-                                    </div>
-                                    <div className="text-center p-3 md:p-4 bg-gray-50 dark:bg-gray-800 rounded-xl">
-                                        <div className="text-xl md:text-2xl font-bold text-blue-500">142KB</div>
-                                        <div className="text-xs md:text-sm text-gray-500 dark:text-gray-400">Size</div>
-                                    </div>
-                                </div>
+      <div className="space-y-1.5 overflow-x-auto px-5 py-5 font-mono text-[13px] leading-6 sm:text-sm">
+        <p className="whitespace-nowrap">
+          <span className="text-emerald-400">❯</span>{" "}
+          <span className="text-stone-100" aria-label={COMMAND}>
+            <span aria-hidden>{COMMAND.slice(0, typed)}</span>
+          </span>
+          {(typing || shown === 0) && (
+            <span aria-hidden className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-stone-300 motion-reduce:animate-none" />
+          )}
+        </p>
+        {OUTPUT.map((line, i) => (
+          <p
+            key={line.text}
+            aria-hidden={shown <= i}
+            className={`whitespace-nowrap transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              shown > i ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+            }`}
+          >
+            <span className="text-emerald-400">{line.mark}</span> <span className="text-stone-400">{line.text}</span>
+          </p>
+        ))}
+        <p
+          aria-hidden={shown <= OUTPUT.length}
+          className={`whitespace-nowrap pt-2 transition-opacity duration-500 ${shown > OUTPUT.length ? "opacity-100" : "opacity-0"}`}
+        >
+          <span className="text-blue-400">Done.</span> <span className="text-stone-500">Next:</span>{" "}
+          <span className="text-stone-100">{DONE}</span>
+        </p>
+      </div>
+      {layer}
+    </div>
+  );
+}
 
-                                {/* Actions */}
-                                <div className="flex flex-wrap gap-3">
-                                    <Link
-                                        href="https://www.npmjs.com/package/create-baf-app"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-500 to-teal-400 text-white font-semibold rounded-full shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105 active:scale-95 text-sm md:text-base"
-                                    >
-                                        <Download className="w-4 h-4" />
-                                        View on npm
-                                        <ExternalLink className="w-3 h-3" />
-                                    </Link>
-                                    <Link
-                                        href="https://github.com/baf-03/create-baf-app"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 dark:bg-gray-700 text-white font-semibold rounded-full hover:bg-gray-800 dark:hover:bg-gray-600 transition-all duration-300 hover:scale-105 active:scale-95 text-sm md:text-base"
-                                    >
-                                        <Github className="w-4 h-4" />
-                                        GitHub
-                                    </Link>
-                                </div>
-                            </div>
+export default function NpmPackage(_props: { language?: Record<string, string> }) {
+  const calm = useCalmMotion();
 
-                            {/* Right Side - Features */}
-                            <div>
-                                <h3 className="text-lg md:text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                                    <Sparkles className="w-5 h-5 text-teal-500" />
-                                    What's Included
-                                </h3>
+  const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
+  const reveal = (delay = 0) =>
+    calm
+      ? { initial: { opacity: 0 }, whileInView: { opacity: 1 }, viewport, transition: { duration: 0.3 } }
+      : {
+          initial: { opacity: 0, y: 24 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport,
+          transition: { duration: 0.9, delay, ease: EASE_OUT },
+        };
 
-                                <div className="grid grid-cols-2 gap-3">
-                                    {features.map((feature, index) => (
-                                        <div
-                                            key={index}
-                                            className="flex items-start gap-3 p-3 md:p-4 bg-gray-50 dark:bg-gray-800 rounded-xl hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors"
-                                        >
-                                            <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500/20 to-teal-500/20 rounded-lg flex items-center justify-center text-blue-500">
-                                                {feature.icon}
-                                            </div>
-                                            <div>
-                                                <div className="font-semibold text-sm md:text-base text-gray-900 dark:text-white">
-                                                    {feature.name}
-                                                </div>
-                                                <div className="text-xs md:text-sm text-gray-500 dark:text-gray-400">
-                                                    {feature.desc}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
+  const linkBase =
+    "group inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-[0.95rem] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500";
 
-                        {/* Author Section */}
-                        <div className="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
-                            <div className="flex flex-wrap items-center justify-between gap-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-teal-400 rounded-full flex items-center justify-center text-white font-bold">
-                                        BA
-                                    </div>
-                                    <div>
-                                        <div className="font-semibold text-gray-900 dark:text-white">Bilal Ahmed</div>
-                                        <Link
-                                            href="https://github.com/baf-03"
-                                            target="_blank"
-                                            className="text-sm text-blue-500 hover:underline"
-                                        >
-                                            @baf-03
-                                        </Link>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                                    <span>Made with</span>
-                                    <span className="text-red-500">❤</span>
-                                    <span>for developers</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
+  return (
+    <section
+      id="npm-package"
+      dir="ltr"
+      lang="en"
+      className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
+    >
+      <div className="mx-auto grid w-full max-w-[90rem] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-24 lg:px-12 2xl:px-16">
+        <div>
+          <motion.p
+            {...reveal()}
+            className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400"
+          >
+            {COPY.label}
+          </motion.p>
+          <motion.h2
+            {...reveal(0.08)}
+            className="mt-5 font-mono text-[clamp(1.85rem,3.6vw,3rem)] font-semibold tracking-[-0.03em]"
+          >
+            {COPY.heading}
+          </motion.h2>
+          <motion.p {...reveal(0.16)} className="mt-5 max-w-xl leading-relaxed text-stone-600 dark:text-stone-400 sm:text-lg">
+            {COPY.intro}
+          </motion.p>
+
+          <motion.dl {...reveal(0.22)} className="mt-6 flex gap-6 font-mono text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400">
+            {META.map((m) => (
+              <div key={m.k} className="flex gap-2">
+                <dt>{m.k}</dt>
+                <dd className="text-stone-900 dark:text-stone-100">{m.v}</dd>
+              </div>
+            ))}
+          </motion.dl>
+
+          <motion.div {...reveal(0.28)} className="mt-9 flex flex-wrap items-center gap-3">
+            <a
+              href="https://www.npmjs.com/package/create-baf-app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${linkBase} bg-stone-900 text-stone-50 hover:bg-blue-600 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400`}
+            >
+              <SiNpm aria-hidden className="text-lg" />
+              {COPY.npm}
+              <ArrowUpRight
+                aria-hidden
+                className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+            <a
+              href="https://github.com/baf-03/create-baf-app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${linkBase} border border-stone-900/15 hover:border-stone-900/30 hover:bg-stone-900/[0.04] dark:border-white/15 dark:hover:border-white/30 dark:hover:bg-white/[0.05]`}
+            >
+              <FiGithub aria-hidden />
+              {COPY.github}
+            </a>
+          </motion.div>
+        </div>
+
+        <motion.div {...reveal(0.12)} className="min-w-0">
+          <Terminal calm={calm} />
+        </motion.div>
+
+        {/* included features span both columns */}
+        <div className="lg:col-span-2">
+          <motion.p
+            {...reveal()}
+            className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400"
+          >
+            {COPY.included}
+          </motion.p>
+          <ul className="mt-5 grid grid-cols-1 border-t border-stone-900/10 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f, i) => (
+              <motion.li
+                key={f.name}
+                {...reveal((i % 4) * 0.06)}
+                className="group border-b border-stone-900/10 py-5 dark:border-white/10 sm:pr-6"
+              >
+                <p className="font-semibold transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                  {f.name}
+                </p>
+                <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{f.desc}</p>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
 }

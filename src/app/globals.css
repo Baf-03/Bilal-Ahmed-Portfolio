@@ -1,13 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
 /* Global styling */
 html,
 body {
   overflow-x: hidden;
+  overflow-x: clip; /* clip, not hidden: hidden breaks position: sticky */
   background-color: rgb(243, 244, 246);
   font-family: 'Poppins', sans-serif;
   scroll-behavior: smooth;
@@ -194,3 +195,16 @@ input:-webkit-autofill {
 .content-wrapper {
   padding-bottom: 100px;
 }
+
+/* Testimonial autoplay progress (duration and play state set inline) */
+.testimonial-progress {
+  animation-name: testimonial-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes testimonial-progress {
+  from { transform: translateY(-50%) scaleX(0); }
+  to { transform: translateY(-50%) scaleX(1); }
+}
+
