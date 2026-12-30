@@ -17,6 +17,9 @@ declare module "react" {
   }
 }
 
+// AI assistant (Zapier chatbot) is hidden for now. Set to true to bring it back.
+const SHOW_ASSISTANT = false
+
 const FloatingButtons: React.FC = () => {
   /* UI state */
   const [isChatbotOpen, setIsChatbotOpen] = useState(false)
@@ -60,12 +63,12 @@ const FloatingButtons: React.FC = () => {
   /* ───────────────────────────────── UI ───────────────────────────────── */
   return (
     <>
-      <Script
+      {SHOW_ASSISTANT && <Script
         src="https://interfaces.zapier.com/assets/web-components/zapier-interfaces/zapier-interfaces.esm.js"
         strategy="afterInteractive"
         type="module"
         onLoad={() => setReady(true)}
-      />
+      />}
 
       {/* floating action buttons */}
       <div className="fixed right-5 bottom-5 flex flex-row items-center gap-4 z-[1000]">
@@ -79,7 +82,7 @@ const FloatingButtons: React.FC = () => {
         </button>
 
         {/* Bot (disabled until ready) */}
-        <button
+        {SHOW_ASSISTANT && <button
           onClick={toggleChatbot}
           aria-label="Chatbot"
           disabled={!ready}
@@ -88,11 +91,11 @@ const FloatingButtons: React.FC = () => {
               : "bg-gray-400 cursor-not-allowed text-gray-200"}`}
         >
           <BotIcon size={24} />
-        </button>
+        </button>}
       </div>
 
       {/* Zapier web component */}
-      <zapier-interfaces-chatbot-embed
+      {SHOW_ASSISTANT && <zapier-interfaces-chatbot-embed
         is-popup="true"
         show-button="false"
         is-open={isChatbotOpen ? "true" : "false"}
@@ -114,7 +117,7 @@ const FloatingButtons: React.FC = () => {
             "--zi-chat-bubble-user-text-color": "#1f2937",
           } as React.CSSProperties
         }
-      />
+      />}
     </>
   )
 }
