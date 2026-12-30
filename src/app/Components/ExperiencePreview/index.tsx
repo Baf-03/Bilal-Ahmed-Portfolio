@@ -4,16 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
-
-/*
- * "Selected work": what was built and what it changed, without client or employer names.
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Selected work",
-  heading: "Problems I have shipped solutions for.",
-  intro: "A few systems from the last four years. Names left out, the engineering left in.",
-};
+import { useSiteCopy } from "@/app/i18n";
 
 const WORK = [
   {
@@ -93,6 +84,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function ExperiencePreview(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const { t } = useSiteCopy();
+  const COPY = t.work;
+  const work = WORK.map((w, i) => ({ ...w, ...COPY.items[i] }));
   const [open, setOpen] = useState<number | null>(0);
   const uid = useId();
 
@@ -110,8 +104,6 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
   return (
     <section
       id="work"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
@@ -136,7 +128,7 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
         </div>
 
         <ul className="mt-14 border-b border-stone-900/10 dark:border-white/10">
-          {WORK.map((w, i) => {
+          {work.map((w, i) => {
             const isOpen = open === i;
             const panelId = `${uid}-panel-${i}`;
             return (
@@ -148,7 +140,7 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
                 {/* accent line grows across the top edge of the open row */}
                 <motion.span
                   aria-hidden
-                  className="absolute left-0 top-[-1px] h-px w-full origin-left bg-blue-600 dark:bg-blue-400"
+                  className="absolute left-0 top-[-1px] h-px w-full origin-left rtl:origin-right bg-blue-600 dark:bg-blue-400"
                   initial={false}
                   animate={{ scaleX: isOpen ? 1 : 0 }}
                   transition={calm ? { duration: 0 } : { duration: 0.7, ease: EASE_OUT }}
@@ -160,7 +152,7 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpen(isOpen ? null : i)}
-                    className="grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:grid-cols-[3.5rem_minmax(0,1fr)_12rem_auto] sm:py-8"
+                    className="grid w-full grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-4 py-6 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 sm:grid-cols-[3.5rem_minmax(0,1fr)_12rem_auto] sm:py-8"
                   >
                     <span
                       className={`font-mono text-sm tabular-nums transition-colors duration-300 ${
@@ -169,7 +161,7 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
                     >
                       {pad(i + 1)}
                     </span>
-                    <span className="text-xl font-semibold tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 sm:text-[1.65rem] motion-reduce:transition-none">
+                    <span className="text-xl font-semibold tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1 sm:text-[1.65rem] motion-reduce:transition-none">
                       {w.title}
                     </span>
                     <span className="hidden font-mono text-xs uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 sm:block">
@@ -200,11 +192,11 @@ export default function ExperiencePreview(_props: { language?: Record<string, st
                       transition={calm ? { duration: 0.15 } : { duration: 0.55, ease: EASE_OUT }}
                       className="overflow-hidden"
                     >
-                      <div className="grid gap-6 pb-9 pl-[calc(2.25rem+1rem)] sm:pl-[calc(3.5rem+1rem)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
+                      <div className="grid gap-6 pb-9 ps-[calc(2.25rem+1rem)] sm:ps-[calc(3.5rem+1rem)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16">
                         <p className="max-w-2xl leading-relaxed text-stone-600 dark:text-stone-400 sm:text-lg">{w.summary}</p>
                         <div>
                           <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
-                            Outcome
+                            {COPY.outcome}
                           </p>
                           <p className="mt-2 text-lg font-semibold leading-snug">{w.outcome}</p>
                           <ul className="mt-5 flex flex-wrap gap-2">

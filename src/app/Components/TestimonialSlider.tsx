@@ -4,16 +4,7 @@ import { AnimatePresence, motion, useInView, type PanInfo } from "framer-motion"
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { EASE_OUT, useCalmMotion } from "./ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Kind words",
-  heading: "From people I have built with.",
-  prev: "Previous testimonial",
-  next: "Next testimonial",
-};
+import { fill, splitWords, useSiteCopy } from "@/app/i18n";
 
 const TESTIMONIALS = [
   {
@@ -49,6 +40,13 @@ const initials = (name: string) =>
 
 export default function TestimonialSlider(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const { t: copy, lang, dir: textDir } = useSiteCopy();
+  const COPY = copy.testimonials;
+  const items = TESTIMONIALS.map((q, i) => ({
+    ...q,
+    ...COPY.items[i],
+    name: q.name === "Anonymous client" ? COPY.anonymous : q.name,
+  }));
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { margin: "-20% 0px -20% 0px" });
   const [[index, dir], setState] = useState<[number, number]>([0, 1]);
@@ -64,7 +62,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
 
   const count = TESTIMONIALS.length;
   const go = (step: number) => setState(([i]) => [(i + step + count) % count, step]);
-  const t = TESTIMONIALS[index];
+  const t = items[index];
 
   // Autoplay stops for reduced motion and pauses while hovered, focused, off-screen or in a hidden tab.
   const autoplay = !calm;
@@ -72,7 +70,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (Math.abs(info.offset.x) < 60 && Math.abs(info.velocity.x) < 400) return;
-    go(info.offset.x < 0 ? 1 : -1);
+    go((info.offset.x < 0 ? 1 : -1) * (textDir === "rtl" ? -1 : 1));
   };
 
   const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
@@ -86,7 +84,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
           transition: { duration: 0.9, delay, ease: EASE_OUT },
         };
 
-  const words = t.quote.split(" ");
+  const words = splitWords(t.quote, lang);
   const btn =
     "grid h-12 w-12 place-items-center rounded-full border border-stone-900/15 outline-none transition-colors hover:border-stone-900/40 hover:bg-stone-900/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/15 dark:hover:border-white/40 dark:hover:bg-white/[0.05]";
 
@@ -94,8 +92,6 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
     <section
       ref={sectionRef}
       id="testimonials"
-      dir="ltr"
-      lang="en"
       aria-roledescription="carousel"
       aria-label={COPY.label}
       onMouseEnter={() => setHovered(true)}
@@ -121,12 +117,12 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
 
           <motion.div {...reveal(0.16)} className="mt-10 flex items-center gap-3 lg:mt-auto">
             <button type="button" onClick={() => go(-1)} aria-label={COPY.prev} className={btn}>
-              <ArrowLeft className="h-4 w-4" aria-hidden />
+              <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
             <button type="button" onClick={() => go(1)} aria-label={COPY.next} className={btn}>
-              <ArrowRight className="h-4 w-4" aria-hidden />
+              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
-            <span className="ml-3 font-mono text-sm tabular-nums text-stone-500 dark:text-stone-400" aria-live="polite">
+            <span className="ms-3 font-mono text-sm tabular-nums text-stone-500 dark:text-stone-400" aria-live="polite">
               <span className="text-stone-900 dark:text-stone-100">{pad(index + 1)}</span> / {pad(count)}
             </span>
           </motion.div>
@@ -146,7 +142,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
             </span>
             {/* every quote is laid out in the same cell, so the block always fits the longest and never jumps */}
             <div className="grid">
-              {TESTIMONIALS.map((q, i) => (
+              {items.map((q, i) => (
                 <blockquote key={q.name} aria-hidden className="invisible col-start-1 row-start-1 mt-4 text-[clamp(1.35rem,2.6vw,2.25rem)] font-medium leading-[1.3] tracking-[-0.015em]">
                   {q.quote}
                   <span className="mt-10 block h-12" data-i={i} />
@@ -157,7 +153,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
                   key={index}
                   role="group"
                   aria-roledescription="slide"
-                  aria-label={`${index + 1} of ${count}`}
+                  aria-label={fill(COPY.slideOf, { n: index + 1, total: count })}
                   className="col-start-1 row-start-1"
                   initial="hidden"
                   animate="show"
@@ -170,7 +166,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
                   }}
                 >
                   <blockquote className="mt-4 text-[clamp(1.35rem,2.6vw,2.25rem)] font-medium leading-[1.3] tracking-[-0.015em]">
-                    {words.map((w, i) => (
+                    {words.map(({ word: w, space }, i) => (
                       <motion.span
                         key={i}
                         className="inline-block"
@@ -184,7 +180,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
                         }
                       >
                         {w}
-                        {i < words.length - 1 ? "\u00A0" : ""}
+                        {space ? "\u00A0" : ""}
                       </motion.span>
                     ))}
                   </blockquote>
@@ -214,7 +210,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
 
           {/* progress: one segment per quote; the active one fills over the autoplay interval */}
           <div className="mt-12 grid grid-cols-4 gap-2" aria-hidden>
-            {TESTIMONIALS.map((q, i) => (
+            {items.map((q, i) => (
               <button
                 key={q.name}
                 type="button"
@@ -226,7 +222,7 @@ export default function TestimonialSlider(_props: { language?: Record<string, st
                 <span
                   key={i === index ? `active-${index}` : i}
                   onAnimationEnd={() => i === index && go(1)}
-                  className={`absolute inset-x-0 top-1/2 h-px -translate-y-1/2 origin-left bg-blue-600 dark:bg-blue-400 ${
+                  className={`absolute inset-x-0 top-1/2 h-px -translate-y-1/2 origin-left rtl:origin-right bg-blue-600 dark:bg-blue-400 ${
                     i < index ? "scale-x-100" : i > index ? "scale-x-0" : autoplay ? "testimonial-progress" : "scale-x-100"
                   }`}
                   style={

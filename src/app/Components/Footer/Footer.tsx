@@ -6,26 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { EASE_OUT, scrollToSection, useCalmMotion } from "../ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  closing: "Have an idea worth building?",
-  cta: "Start a conversation",
-  navTitle: "Sections",
-  socialTitle: "Elsewhere",
-  newsTitle: "Occasional notes",
-  newsText: "New articles on AI and backend engineering. No spam, unsubscribe any time.",
-  emailLabel: "Email address",
-  subscribe: "Subscribe",
-  subscribed: "Subscribed",
-  invalid: "Enter a valid email address",
-  failed: "Could not subscribe right now. Please try again.",
-  top: "Back to top",
-  rights: "All rights reserved.",
-  built: "Designed and built by Bilal, with Next.js.",
-};
+import { splitWords, useSiteCopy, type SiteCopy } from "@/app/i18n";
 
 const EMAIL = "bilalahmedfarooqi03@gmail.com";
 // Google Apps Script web app that stores subscribers. The form only renders when it is configured.
@@ -43,6 +24,17 @@ const NAV = [
   { id: "contact", label: "Contact" },
 ];
 
+const NAV_KEY: Record<string, keyof SiteCopy["footer"]["nav"]> = {
+  about: "about",
+  "why-choose-me": "how",
+  technologies: "stack",
+  work: "work",
+  "npm-package": "oss",
+  education: "edu",
+  blogs: "blogs",
+  contact: "contact",
+};
+
 const SOCIALS = [
   { label: "GitHub", href: "https://github.com/Baf-03", Icon: FiGithub },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/bilal-ahmed-a94229241/", Icon: FiLinkedin },
@@ -53,6 +45,7 @@ const SOCIALS = [
 type NewsStatus = "idle" | "sending" | "done" | "error";
 
 function Newsletter() {
+  const COPY = useSiteCopy().t.footer;
   const uid = useId();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<NewsStatus>("idle");
@@ -99,6 +92,7 @@ function Newsletter() {
           id={`${uid}-email`}
           type="email"
           autoComplete="email"
+          dir="ltr"
           value={email}
           maxLength={120}
           onChange={(e) => {
@@ -133,6 +127,8 @@ function Newsletter() {
 
 export default function Footer(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const { t, lang } = useSiteCopy();
+  const COPY = t.footer;
   const year = new Date().getFullYear();
 
   const go = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -140,12 +136,12 @@ export default function Footer(_props: { language?: Record<string, string> }) {
   };
 
   const viewport = { once: true, margin: "0px 0px -10% 0px" } as const;
-  const words = COPY.closing.split(" ");
+  const words = splitWords(COPY.closing, lang);
 
   const head = "font-mono text-[0.7rem] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400";
 
   return (
-    <footer dir="ltr" lang="en" className="relative mt-10 w-full text-stone-900 dark:text-stone-100">
+    <footer className="relative mt-10 w-full text-stone-900 dark:text-stone-100">
       <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
         {/* closing statement */}
         <div className="border-t border-stone-900/10 pt-16 dark:border-white/10 sm:pt-24">
@@ -155,8 +151,8 @@ export default function Footer(_props: { language?: Record<string, string> }) {
             viewport={viewport}
             className="max-w-[16ch] text-[clamp(2.4rem,6.5vw,6rem)] font-semibold leading-[1.02] tracking-[-0.04em]"
           >
-            {words.map((w, i) => (
-              <span key={i} className="-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
+            {words.map(({ word: w, space }, i) => (
+              <span key={i} className="word-mask -mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
                 <motion.span
                   className="inline-block"
                   variants={
@@ -167,7 +163,7 @@ export default function Footer(_props: { language?: Record<string, string> }) {
                 >
                   {w}
                 </motion.span>
-                {i < words.length - 1 ? "\u00A0" : ""}
+                {space ? "\u00A0" : ""}
               </span>
             ))}
           </motion.h2>
@@ -181,13 +177,13 @@ export default function Footer(_props: { language?: Record<string, string> }) {
             className="group mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-stone-900 px-7 text-[0.95rem] font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400"
           >
             {COPY.cta}
-            <ArrowUpRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight aria-hidden className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100" />
           </motion.a>
         </div>
 
         {/* columns */}
         <div className="mt-20 grid gap-12 border-t border-stone-900/10 pt-12 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.3fr]">
-          <nav aria-label="Footer">
+          <nav aria-label={COPY.label}>
             <p className={head}>{COPY.navTitle}</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
               {NAV.map((n) => (
@@ -197,7 +193,7 @@ export default function Footer(_props: { language?: Record<string, string> }) {
                     onClick={go(n.id)}
                     className="text-stone-700 outline-none transition-colors hover:text-blue-600 focus-visible:text-blue-600 dark:text-stone-300 dark:hover:text-blue-400"
                   >
-                    {n.label}
+                    {COPY.nav[NAV_KEY[n.id]]}
                   </a>
                 </li>
               ))}
@@ -216,7 +212,7 @@ export default function Footer(_props: { language?: Record<string, string> }) {
                   >
                     <Icon aria-hidden className="h-4 w-4" />
                     {label}
-                    <ArrowUpRight aria-hidden className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                    <ArrowUpRight aria-hidden className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />
                   </a>
                 </li>
               ))}
@@ -229,7 +225,7 @@ export default function Footer(_props: { language?: Record<string, string> }) {
         {/* bottom bar */}
         <div className="mt-14 flex flex-col-reverse gap-4 border-t border-stone-900/10 py-8 text-sm text-stone-500 dark:border-white/10 dark:text-stone-400 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} Bilal Ahmed. {COPY.rights} <span className="hidden md:inline">{COPY.built}</span>
+            © {year} {t.nav.name}. {COPY.rights} <span className="hidden md:inline">{COPY.built}</span>
           </p>
           <a
             href="#about"

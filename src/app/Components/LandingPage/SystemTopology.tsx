@@ -200,6 +200,7 @@ export default function SystemTopology({ calm }: { calm: boolean }) {
   return (
     <div
       ref={wrapRef}
+      dir="ltr"
       aria-hidden
       className="pointer-events-none relative hidden w-full select-none lg:block"
     >

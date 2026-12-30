@@ -3,16 +3,7 @@
 import { motion, useScroll, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "How I work",
-  heading: "Engineering that holds up when real users arrive.",
-  intro:
-    "The habits behind the products I ship. Less about frameworks, more about what keeps a system fast, correct and easy to change a year later.",
-};
+import { useSiteCopy } from "@/app/i18n";
 
 const PRINCIPLES = [
   {
@@ -41,6 +32,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 function WhyChooseMe(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const { t } = useSiteCopy();
+  const COPY = t.how;
+  const principles = PRINCIPLES.map((p, i) => ({ ...p, ...COPY.principles[i] }));
   const listRef = useRef<HTMLOListElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const [active, setActive] = useState(0);
@@ -78,8 +72,6 @@ function WhyChooseMe(_props: { language?: Record<string, string> }) {
   return (
     <section
       id="why-choose-me"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto grid w-full max-w-[90rem] gap-12 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24 lg:px-12 2xl:px-16">
@@ -121,7 +113,7 @@ function WhyChooseMe(_props: { language?: Record<string, string> }) {
             </span>
             <span className="relative h-px w-40 bg-stone-900/15 dark:bg-white/15">
               <motion.span
-                className="absolute inset-0 origin-left bg-blue-600 dark:bg-blue-400"
+                className="absolute inset-0 origin-left rtl:origin-right bg-blue-600 dark:bg-blue-400"
                 style={{ scaleX: calm ? scrollYProgress : progress }}
               />
             </span>
@@ -131,7 +123,7 @@ function WhyChooseMe(_props: { language?: Record<string, string> }) {
 
         {/* principles */}
         <ol ref={listRef} className="relative lg:pb-[20vh]">
-          {PRINCIPLES.map((p, i) => {
+          {principles.map((p, i) => {
             const isActive = active === i;
             return (
               <li
@@ -145,7 +137,7 @@ function WhyChooseMe(_props: { language?: Record<string, string> }) {
                 <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-stone-900/10 dark:bg-white/10" />
                 <motion.span
                   aria-hidden
-                  className="absolute left-0 top-0 h-px w-full origin-left bg-blue-600 dark:bg-blue-400"
+                  className="absolute left-0 top-0 h-px w-full origin-left rtl:origin-right bg-blue-600 dark:bg-blue-400"
                   initial={false}
                   animate={{ scaleX: isActive ? 1 : 0 }}
                   transition={calm ? { duration: 0 } : { duration: 0.7, ease: EASE_OUT }}

@@ -7,22 +7,9 @@ import { FiGithub } from "react-icons/fi";
 import { SiNpm } from "react-icons/si";
 import { useParticleBurst } from "../ui/ParticleBurst";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
+import { useSiteCopy } from "@/app/i18n";
 
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Open source",
-  heading: "create-baf-app",
-  intro:
-    "A production-ready Express and TypeScript backend in one command. The structure, auth and integrations I kept rebuilding for every project, packaged so nobody has to start from an empty folder.",
-  npm: "View on npm",
-  github: "Source on GitHub",
-  included: "What you get",
-  copy: "Copy command",
-  copied: "Copied",
-};
-
+const PKG = "create-baf-app";
 const COMMAND = "npx create-baf-app my-app";
 
 const OUTPUT = [
@@ -53,6 +40,7 @@ const META = [
 
 /** Types the command, then prints the scaffold output. Every line is reserved up front, so nothing shifts. */
 function Terminal({ calm }: { calm: boolean }) {
+  const COPY = useSiteCopy().t.oss;
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -20% 0px" });
   const [typed, setTyped] = useState(calm ? COMMAND.length : 0);
@@ -100,16 +88,16 @@ function Terminal({ calm }: { calm: boolean }) {
   const typing = typed < COMMAND.length;
 
   return (
-    <div ref={ref} className="overflow-hidden rounded-2xl border border-white/10 bg-[#111316] text-stone-300 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.6)]">
+    <div ref={ref} dir="ltr" className="overflow-hidden rounded-2xl border border-white/10 bg-[#111316] text-stone-300 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.6)]">
       <div className="flex items-center gap-2 border-b border-white/5 px-4 py-3">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-        <span className="ml-2 font-mono text-xs text-stone-500">zsh · ~/projects</span>
+        <span className="ms-2 font-mono text-xs text-stone-500">zsh · ~/projects</span>
         <button
           type="button"
           onClick={copy}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs text-stone-400 outline-none transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="ms-auto inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-xs text-stone-400 outline-none transition-colors hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-500"
         >
           <span className="relative grid h-3.5 w-3.5 place-items-center" aria-hidden>
             <AnimatePresence initial={false} mode="popLayout">
@@ -136,7 +124,7 @@ function Terminal({ calm }: { calm: boolean }) {
             <span aria-hidden>{COMMAND.slice(0, typed)}</span>
           </span>
           {(typing || shown === 0) && (
-            <span aria-hidden className="ml-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-stone-300 motion-reduce:animate-none" />
+            <span aria-hidden className="ms-0.5 inline-block h-4 w-2 translate-y-0.5 animate-pulse bg-stone-300 motion-reduce:animate-none" />
           )}
         </p>
         {OUTPUT.map((line, i) => (
@@ -165,6 +153,8 @@ function Terminal({ calm }: { calm: boolean }) {
 
 export default function NpmPackage(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const COPY = useSiteCopy().t.oss;
+  const features = FEATURES.map((f, i) => ({ ...f, desc: COPY.features[i] }));
 
   const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
   const reveal = (delay = 0) =>
@@ -183,8 +173,6 @@ export default function NpmPackage(_props: { language?: Record<string, string> }
   return (
     <section
       id="npm-package"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto grid w-full max-w-[90rem] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-24 lg:px-12 2xl:px-16">
@@ -199,7 +187,7 @@ export default function NpmPackage(_props: { language?: Record<string, string> }
             {...reveal(0.08)}
             className="mt-5 font-mono text-[clamp(1.85rem,3.6vw,3rem)] font-semibold tracking-[-0.03em]"
           >
-            {COPY.heading}
+            {PKG}
           </motion.h2>
           <motion.p {...reveal(0.16)} className="mt-5 max-w-xl leading-relaxed text-stone-600 dark:text-stone-400 sm:text-lg">
             {COPY.intro}
@@ -225,7 +213,7 @@ export default function NpmPackage(_props: { language?: Record<string, string> }
               {COPY.npm}
               <ArrowUpRight
                 aria-hidden
-                className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100"
               />
             </a>
             <a
@@ -253,11 +241,11 @@ export default function NpmPackage(_props: { language?: Record<string, string> }
             {COPY.included}
           </motion.p>
           <ul className="mt-5 grid grid-cols-1 border-t border-stone-900/10 dark:border-white/10 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map((f, i) => (
+            {features.map((f, i) => (
               <motion.li
                 key={f.name}
                 {...reveal((i % 4) * 0.06)}
-                className="group border-b border-stone-900/10 py-5 dark:border-white/10 sm:pr-6"
+                className="group border-b border-stone-900/10 py-5 dark:border-white/10 sm:pe-6"
               >
                 <p className="font-semibold transition-colors duration-300 group-hover:text-blue-600 dark:group-hover:text-blue-400">
                   {f.name}

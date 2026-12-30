@@ -1,0 +1,267 @@
+import type { SiteCopy } from "./en";
+
+export const de: SiteCopy = {
+  nav: {
+    name: "Bilal Ahmed",
+    role: "Softwareentwickler",
+    cta: "Lass uns reden",
+    menu: "Menü öffnen",
+    close: "Menü schließen",
+    theme: "Dunkelmodus umschalten",
+    language: "Sprache",
+    sections: "Bereiche",
+    links: { how: "Arbeitsweise", stack: "Stack", work: "Projekte", blogs: "Artikel", contact: "Kontakt" },
+  },
+  hero: {
+    headlineLead: "Ich baue Software und KI-Produkte, die auch in der",
+    headlineAccent: "Produktion halten.",
+    intro:
+      "Über 4 Jahre Erfahrung darin, Produkte von der Architektur bis zum Launch zu bringen: Full-Stack-Apps, Echtzeitdienste und LLM-Pipelines. Aktuell verantworte ich KI-Workflows und AWS-Infrastruktur.",
+    ctaWork: "Meine Arbeit ansehen",
+    ctaContact: "Kontakt aufnehmen",
+    scroll: "Scrollen zum Entdecken",
+    stackLabel: "Tech-Stack",
+  },
+  how: {
+    label: "Arbeitsweise",
+    heading: "Engineering, das hält, wenn echte Nutzer kommen.",
+    intro:
+      "Die Gewohnheiten hinter den Produkten, die ich ausliefere. Weniger über Frameworks, mehr darüber, was ein System schnell, korrekt und auch ein Jahr später noch leicht änderbar hält.",
+    principles: [
+      {
+        title: "Skalierung planen, bevor es wehtut",
+        body: "Queues, Load Balancing und indizierte Abfragen von Anfang an eingeplant, damit eine Lastspitze nur ein Ausschlag im Diagramm ist und kein Ausfall.",
+      },
+      {
+        title: "KI, die ihren Platz verdient",
+        body: "LLMs, RAG und Vektorsuche in echte Abläufe eingebunden, mit Fallbacks für den Fall, dass ein Modell langsam ist oder danebenliegt.",
+      },
+      {
+        title: "Den ganzen Weg verantworten",
+        body: "Schema, APIs, UI, Deployment und Zugriffskontrolle. Weniger Übergaben heißt weniger, was verloren geht.",
+      },
+      {
+        title: "Ausliefern, beobachten, härten",
+        body: "CI/CD, Container und sauberes Logging ab dem ersten Tag, damit Probleme zuerst im Dashboard auffallen und nicht bei den Nutzern.",
+      },
+    ],
+  },
+  cta: {
+    label: "Etwas in Planung?",
+    headingLead: "Ein Produkt, das skalieren muss, oder ein KI-Feature, das endlich",
+    headingAccent: "live gehen soll?",
+    body: "Erzähl mir, woran du arbeitest. Ich antworte meist innerhalb eines Tages mit Fragen, einem groben Plan und einer ehrlichen Einschätzung des Aufwands.",
+    cta: "Gespräch starten",
+    copy: "E-Mail kopieren",
+    copied: "Kopiert",
+  },
+  stack: {
+    label: "Stack",
+    heading: "Meine Werkzeuge, sortiert nach dem Problem, das sie lösen.",
+    intro: "Hervorgehoben ist, was ich täglich in Produktion nutze. Mit dem Rest habe ich bereits Projekte ausgeliefert und bin schnell wieder drin.",
+    core: "Täglich im Einsatz",
+    more: "Ebenfalls genutzt",
+    tablist: "Technologiekategorien",
+    categories: {
+      ai: { name: "KI & ML", summary: "Angewandte KI: LLM-Funktionen, Retrieval, Bildverarbeitung und Betrugserkennung in echten Produkten." },
+      backend: { name: "Backend", summary: "APIs, Datenmodelle und Messaging, die auch unter Last schnell bleiben." },
+      cloud: {
+        name: "Cloud & DevOps",
+        summary: "AWS Certified Solutions Architect. Systeme deployen, skalieren und im laufenden Betrieb überwachen.",
+      },
+      frontend: { name: "Frontend", summary: "Oberflächen, die schnell laden und wartbar bleiben." },
+      languages: { name: "Sprachen", summary: "Worin der ganze Code oben tatsächlich geschrieben ist." },
+      tooling: { name: "Tools", summary: "Alles rund um den Code: Tests, Doku und Integrationen." },
+    },
+  },
+  work: {
+    label: "Ausgewählte Projekte",
+    heading: "Probleme, für die ich Lösungen ausgeliefert habe.",
+    intro: "Einige Systeme aus den letzten vier Jahren. Ohne Namen, mit dem ganzen Engineering.",
+    outcome: "Ergebnis",
+    items: [
+      {
+        title: "Pipeline zur Betrugserkennung",
+        area: "Angewandtes ML",
+        summary:
+          "Eine KI/ML-Pipeline, die Geschäftsaktivitäten bewertet und verdächtige Muster markiert, damit Betrug erkannt wird, bevor ein Schaden entsteht.",
+        outcome: "Betrügerische Aktivitäten früh erkannt",
+      },
+      {
+        title: "KI-Sprachtrainer für Unternehmen",
+        area: "Sprach-KI",
+        summary:
+          "Ein sprachbasierter Trainingsassistent für Unternehmen. Mitarbeitende sprechen Vertriebsszenarien und technische Themen durch, die KI erklärt, stellt Rückfragen und passt sich an Fehler an.",
+        outcome: "Teams lernen Vertrieb und Produktwissen im Gespräch statt mit Folien",
+      },
+      {
+        title: "KI-Pipeline für Garantiefälle",
+        area: "Bild-KI",
+        summary:
+          "Kunden reichen Fotos und Videos zu ihrem Garantiefall ein. Die KI sieht sie durch, erkennt Schäden und Auffälligkeiten und zeigt dem Team, welche Fälle in Ordnung sind und welche genauer geprüft werden müssen.",
+        outcome: "Fälle automatisch vorgeprüft, verdächtige zur Prüfung markiert",
+      },
+      {
+        title: "Werkzeug zur Hofplanung",
+        area: "KI + Kalkulation",
+        summary:
+          "Plant Werft- und Viehhofprojekte und berechnet die Stückliste, indem es Layoutdaten in Mengen- und Kostenschätzungen umsetzt.",
+        outcome: "Stückliste direkt aus dem Layout erzeugt",
+      },
+      {
+        title: "Visuelle Ähnlichkeitssuche",
+        area: "Computer Vision",
+        summary:
+          "Einen Produktkatalog gescrapt und bereinigt, CLIP- und ResNet-18-Embeddings erzeugt und Bild-zu-Bild- sowie Text-zu-Bild-Suchen über einen FAISS-Index bereitgestellt.",
+        outcome: "Suche per Foto oder Beschreibung, im Tempo eines Vektorindex",
+      },
+      {
+        title: "RAG-Assistent mit Fallback",
+        area: "LLM",
+        summary:
+          "Ein Chatbot in Produktion, der über Pinecone-Retrieval auf Unternehmensdaten basiert und auf ein lokales Modell ausweicht, wenn ein Anbieter langsam ist oder ausfällt.",
+        outcome: "Antworten kommen auch bei Anbieterausfällen weiter",
+      },
+      {
+        title: "Live-Flottenortung",
+        area: "Echtzeit",
+        summary:
+          "Geofencing, Geschwindigkeitsüberwachung und Zeitregeln auf Basis von Haversine-Distanz und Ray Casting, live per WebSockets an Eltern und Betreiber übertragen.",
+        outcome: "Live-Standort und Warnungen bei jeder Fahrt",
+      },
+      {
+        title: "Individuelle ERP-Plattform",
+        area: "Full Stack",
+        summary:
+          "Lagerverwaltung, Reporting-Dashboards und Workflow-Automatisierung hinter rollenbasierten APIs, gemeinsam mit dem Betriebsteam entworfen, das täglich damit arbeitet.",
+        outcome: "60 % mehr operative Effizienz",
+      },
+      {
+        title: "Performance-orientierte Web-Apps",
+        area: "Frontend",
+        summary:
+          "SEO-orientierte Builds mit React und Gatsby, bei denen Bilder, Bundles und Rendering gezielt auf Ladezeit optimiert wurden.",
+        outcome: "Ladezeiten um 50 % verkürzt",
+      },
+    ],
+  },
+  oss: {
+    label: "Open Source",
+    intro:
+      "Ein produktionsreifes Backend mit Express und TypeScript in einem Befehl. Struktur, Auth und Integrationen, die ich für jedes Projekt neu gebaut habe, gebündelt, damit niemand mit einem leeren Ordner anfangen muss.",
+    npm: "Auf npm ansehen",
+    github: "Quellcode auf GitHub",
+    included: "Was enthalten ist",
+    copy: "Befehl kopieren",
+    copied: "Kopiert",
+    features: [
+      "Async-Fehlerbehandlung eingebaut",
+      "Durchgehend typisiert",
+      "PostgreSQL-Schema und Migrationen",
+      "JWT-, OTP- und OAuth-Abläufe",
+      "Echtzeit-Events",
+      "Zahlungen startklar",
+      "Bild-Uploads",
+      "Container- und Compose-Dateien",
+    ],
+  },
+  edu: {
+    label: "Ausbildung & Zertifizierung",
+    heading: "Ein Informatikstudium, eine AWS-Zertifizierung und die Kurse, die die Lücken geschlossen haben.",
+    degreeLabel: "Abschluss",
+    certLabel: "Zertifizierung",
+    viewCert: "Zertifikat ansehen",
+    verify: "Bei AWS prüfen",
+    credentialsLabel: "Kurse & Nachweise",
+    communityLabel: "Community",
+    gpa: "GPA",
+    view: "Ansehen",
+    issued: "Ausgestellt",
+    validUntil: "Gültig bis",
+    validationCode: "Validierungscode",
+    badge: "Abzeichen",
+    school: "Universität Karachi",
+    degree: "B.Sc. Informatik",
+    notes: ["Schwerpunkt Softwareentwicklung und Systeme", "Prime Minister's Youth Laptop Award für akademische Leistungen"],
+    communityRole: "Mitglied im Technikteam",
+    stats: ["Workshops und Tech-Events organisiert", "Studierende praxisnah geschult"],
+  },
+  testimonials: {
+    label: "Stimmen",
+    heading: "Von Menschen, mit denen ich gebaut habe.",
+    prev: "Vorheriges Zitat",
+    next: "Nächstes Zitat",
+    slideOf: "{n} von {total}",
+    anonymous: "Anonymer Kunde",
+    items: [
+      {
+        quote: "Großartiger Freelancer! Sehr professionell und liefert hochwertige Arbeit pünktlich. Klare Empfehlung.",
+        role: "Softwareentwickler",
+      },
+      {
+        quote: "Hält Deadlines zuverlässig ein. Hervorragende Kommunikation und technisches Wissen. Jederzeit mit Begeisterung erreichbar.",
+        role: "Tech-Unternehmen",
+      },
+      {
+        quote: "Zuverlässig und motiviert. Erreicht Ziele pünktlich und bringt frische Perspektiven in Projekte.",
+        role: "Senior Softwareentwickler",
+      },
+      {
+        quote: "Eine unvergleichliche Kombination aus technischer Expertise und kreativer Innovation. Sehr empfehlenswert.",
+        role: "Tech-Event",
+      },
+    ],
+  },
+  blog: {
+    label: "Artikel",
+    heading: "Notizen zu KI, Systemen und dem Web.",
+    latest: "Neu",
+    read: "Artikel lesen",
+  },
+  contact: {
+    label: "Kontakt",
+    heading: "Lass uns etwas bauen, das hält.",
+    intro: "Eine kurze Nachricht zu deinem Vorhaben reicht. Ich antworte innerhalb eines Tages.",
+    name: "Dein Name",
+    email: "E-Mail",
+    message: "Woran arbeitest du?",
+    messagePlaceholder: "Ein paar Zeilen zu Produkt, Problem und Zeitrahmen.",
+    send: "Nachricht senden",
+    sending: "Wird gesendet",
+    sent: "Nachricht gesendet",
+    sentNote: "Danke! Ich melde mich innerhalb eines Tages.",
+    failed: "Das hat nicht geklappt. Bitte versuch es erneut oder schreib mir direkt eine E-Mail.",
+    required: "Pflichtfeld",
+    invalidEmail: "Bitte eine gültige E-Mail-Adresse eingeben",
+    tooShort: "Bitte etwas ausführlicher (mindestens 10 Zeichen)",
+    elsewhere: "Weitere Kanäle",
+    chat: "Direkt schreiben",
+  },
+  footer: {
+    label: "Fußzeile",
+    closing: "Eine Idee, die es wert ist, gebaut zu werden?",
+    cta: "Gespräch starten",
+    navTitle: "Bereiche",
+    socialTitle: "Weitere Kanäle",
+    newsTitle: "Gelegentliche Notizen",
+    newsText: "Neue Artikel zu KI und Backend-Engineering. Kein Spam, jederzeit abbestellbar.",
+    emailLabel: "E-Mail-Adresse",
+    subscribe: "Abonnieren",
+    subscribed: "Abonniert",
+    invalid: "Bitte eine gültige E-Mail-Adresse eingeben",
+    failed: "Anmeldung gerade nicht möglich. Bitte erneut versuchen.",
+    top: "Nach oben",
+    rights: "Alle Rechte vorbehalten.",
+    built: "Gestaltet und entwickelt von Bilal mit Next.js.",
+    nav: {
+      about: "Start",
+      how: "Arbeitsweise",
+      stack: "Stack",
+      work: "Ausgewählte Projekte",
+      oss: "Open Source",
+      edu: "Ausbildung",
+      blogs: "Artikel",
+      contact: "Kontakt",
+    },
+  },
+};

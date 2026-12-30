@@ -6,20 +6,7 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { EASE_OUT, scrollToSection, useCalmMotion } from "./ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  name: "Bilal Ahmed",
-  role: "Software Engineer",
-  cta: "Let's talk",
-  menu: "Open menu",
-  close: "Close menu",
-  theme: "Toggle dark mode",
-  language: "Language",
-  sections: "Sections",
-};
+import { useSiteCopy, type SiteCopy } from "@/app/i18n";
 
 const LINKS = [
   { id: "why-choose-me", label: "How I work" },
@@ -28,6 +15,14 @@ const LINKS = [
   { id: "blogs", label: "Writing" },
   { id: "contact", label: "Contact" },
 ];
+
+const LINK_KEY: Record<string, keyof SiteCopy["nav"]["links"]> = {
+  "why-choose-me": "how",
+  technologies: "stack",
+  work: "work",
+  blogs: "blogs",
+  contact: "contact",
+};
 
 const LANGUAGES = [
   { code: "en", label: "English" },
@@ -104,6 +99,7 @@ function useActiveSection(enabled: boolean) {
 
 const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
   const calm = useCalmMotion();
+  const COPY = useSiteCopy().t.nav;
   const pathname = usePathname();
   const onHome = pathname === "/";
   const uid = useId();
@@ -127,6 +123,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
   // keep text direction in sync with the saved language
   useEffect(() => {
     document.documentElement.dir = lang === "ar" || lang === "ur" ? "rtl" : "ltr";
+    document.documentElement.lang = lang;
   }, [lang]);
 
   // close menus on Escape / outside click; lock page scroll while the mobile menu is open
@@ -198,8 +195,6 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
   return (
     <>
       <motion.header
-        dir="ltr"
-        lang="en"
         initial={false}
         animate={{ y: hidden ? "-110%" : "0%" }}
         transition={calm ? { duration: 0 } : { duration: 0.35, ease: EASE_OUT }}
@@ -227,7 +222,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
           </NextLink>
 
           {/* desktop nav */}
-          <nav aria-label="Primary" className="ml-auto hidden lg:block">
+          <nav aria-label="Primary" className="ms-auto hidden lg:block">
             <ul className="flex items-center gap-1">
               {LINKS.map((l) => {
                 const isActive = active === l.id;
@@ -248,7 +243,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
                           transition={calm ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
                         />
                       )}
-                      <span className="relative">{l.label}</span>
+                      <span className="relative">{COPY.links[LINK_KEY[l.id]]}</span>
                     </a>
                   </li>
                 );
@@ -257,7 +252,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
           </nav>
 
           {/* actions */}
-          <div className="ml-auto flex items-center gap-1 lg:ml-2">
+          <div className="ms-auto flex items-center gap-1 lg:ms-2">
             <button type="button" onClick={toggleTheme} aria-label={COPY.theme} aria-pressed={dm} className={iconBtn}>
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
@@ -297,14 +292,14 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={calm ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.18, ease: EASE_OUT }}
-                    className="absolute right-0 top-full mt-2 w-48 origin-top-right overflow-hidden rounded-2xl border border-stone-900/10 bg-[#f2f0ee] p-1.5 shadow-xl dark:border-white/10 dark:bg-[#26282b]"
+                    className="absolute end-0 top-full mt-2 w-48 origin-top-right rtl:origin-top-left overflow-hidden rounded-2xl border border-stone-900/10 bg-[#f2f0ee] p-1.5 shadow-xl dark:border-white/10 dark:bg-[#26282b]"
                   >
                     {LANGUAGES.map((l) => (
                       <li key={l.code} role="option" aria-selected={l.code === lang}>
                         <button
                           type="button"
                           onClick={() => changeLanguage(l.code)}
-                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-stone-900/5 focus-visible:bg-stone-900/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10"
+                          className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-stone-900/5 focus-visible:bg-stone-900/5 dark:hover:bg-white/10 dark:focus-visible:bg-white/10"
                         >
                           <span lang={l.code}>{l.label}</span>
                           {l.code === lang ? (
@@ -323,10 +318,10 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
             <a
               href={href("contact")}
               onClick={goTo("contact")}
-              className="group ml-2 hidden min-h-10 items-center gap-1.5 rounded-full bg-stone-900 px-5 text-sm font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400 sm:inline-flex"
+              className="group ms-2 hidden min-h-10 items-center gap-1.5 rounded-full bg-stone-900 px-5 text-sm font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400 sm:inline-flex"
             >
               {COPY.cta}
-              <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100" />
             </a>
 
             <button
@@ -344,7 +339,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
         </div>
 
         {/* reading progress */}
-        <motion.div aria-hidden className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-blue-600 dark:bg-blue-400" style={{ scaleX: progress }} />
+        <motion.div aria-hidden className="absolute inset-x-0 bottom-[-1px] h-px origin-left rtl:origin-right bg-blue-600 dark:bg-blue-400" style={{ scaleX: progress }} />
       </motion.header>
 
       {/* mobile menu */}
@@ -352,8 +347,6 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
         {menuOpen && (
           <motion.div
             id={`${uid}-menu`}
-            dir="ltr"
-            lang="en"
             role="dialog"
             aria-modal="true"
             aria-label={COPY.sections}
@@ -387,7 +380,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
                     >
                       <span className="font-mono text-xs tabular-nums text-stone-400">{String(i + 1).padStart(2, "0")}</span>
                       <span className={`text-3xl font-semibold tracking-tight ${active === l.id ? "text-blue-600 dark:text-blue-400" : ""}`}>
-                        {l.label}
+                        {COPY.links[LINK_KEY[l.id]]}
                       </span>
                     </a>
                   </motion.li>
@@ -426,7 +419,7 @@ const ResponsiveAppBar: React.FC<Props> = ({ dm, s_dm }) => {
                 className="mt-10 inline-flex min-h-12 items-center gap-2 rounded-full bg-stone-900 px-7 text-[0.95rem] font-medium text-stone-50 dark:bg-stone-50 dark:text-stone-900"
               >
                 {COPY.cta}
-                <ArrowUpRight aria-hidden className="h-4 w-4" />
+                <ArrowUpRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
               </a>
             </motion.div>
           </motion.div>

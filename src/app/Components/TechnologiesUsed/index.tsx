@@ -34,17 +34,7 @@ import { TbBrandReactNative } from "react-icons/tb";
 import { VscAzure } from "react-icons/vsc";
 import { Boxes, Brain, Database, Image as ImageIcon, Network, ScanSearch, Workflow } from "lucide-react";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Stack",
-  heading: "Tools I reach for, grouped by the problem they solve.",
-  intro: "Highlighted ones are what I use day to day in production. The rest I have shipped with and can pick up quickly.",
-  core: "Daily drivers",
-  more: "Also shipped with",
-};
+import { useSiteCopy } from "@/app/i18n";
 
 type Tech = { name: string; icon?: ReactNode };
 type Category = { id: string; name: string; summary: string; core: Tech[]; more: Tech[] };
@@ -178,10 +168,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 const TechUsed = (_props: { language?: Record<string, string> }) => {
   const calm = useCalmMotion();
+  const { t, dir } = useSiteCopy();
+  const COPY = t.stack;
+  const categories = CATEGORIES.map((c) => ({ ...c, ...COPY.categories[c.id as keyof typeof COPY.categories] }));
   const [active, setActive] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const uid = useId();
-  const cat = CATEGORIES[active];
+  const cat = categories[active];
 
   // On large screens the explorer is pinned and scrolling steps through the tabs.
   const trackRef = useRef<HTMLDivElement>(null);
@@ -220,9 +213,9 @@ const TechUsed = (_props: { language?: Record<string, string> }) => {
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     const keys: Record<string, () => void> = {
       ArrowDown: () => select(active + 1),
-      ArrowRight: () => select(active + 1),
+      ArrowRight: () => select(active + (dir === "rtl" ? -1 : 1)),
       ArrowUp: () => select(active - 1),
-      ArrowLeft: () => select(active - 1),
+      ArrowLeft: () => select(active + (dir === "rtl" ? 1 : -1)),
       Home: () => select(0),
       End: () => select(CATEGORIES.length - 1),
     };
@@ -258,8 +251,6 @@ const TechUsed = (_props: { language?: Record<string, string> }) => {
   return (
     <section
       id="technologies"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
@@ -293,11 +284,11 @@ const TechUsed = (_props: { language?: Record<string, string> }) => {
           {/* tabs: vertical list on desktop, horizontal scroller on mobile */}
           <div
             role="tablist"
-            aria-label="Technology categories"
+            aria-label={COPY.tablist}
             aria-orientation="vertical"
             className="flex gap-1 overflow-x-auto border-b border-stone-900/10 p-2 [scrollbar-width:none] dark:border-white/10 lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r lg:p-3 [&::-webkit-scrollbar]:hidden"
           >
-            {CATEGORIES.map((c, i) => {
+            {categories.map((c, i) => {
               const selected = i === active;
               return (
                 <button
@@ -312,7 +303,7 @@ const TechUsed = (_props: { language?: Record<string, string> }) => {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(i, false)}
                   onKeyDown={onKeyDown}
-                  className={`relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 lg:py-4 ${
+                  className={`relative flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-blue-500 lg:py-4 ${
                     selected ? "text-stone-900 dark:text-white" : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
                   }`}
                 >
@@ -329,7 +320,7 @@ const TechUsed = (_props: { language?: Record<string, string> }) => {
                     {pad(i + 1)}
                   </span>
                   <span className="relative whitespace-nowrap font-medium">{c.name}</span>
-                  <span className="relative ml-auto hidden font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500 lg:inline">
+                  <span className="relative ms-auto hidden font-mono text-xs tabular-nums text-stone-400 dark:text-stone-500 lg:inline">
                     {c.core.length + c.more.length}
                   </span>
                 </button>

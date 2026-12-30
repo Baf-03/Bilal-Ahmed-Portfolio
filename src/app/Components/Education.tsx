@@ -4,22 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { EASE_OUT, useCalmMotion } from "./ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Education & certification",
-  heading: "A computer science degree, an AWS certification, and the courses that filled the gaps.",
-  degreeLabel: "Degree",
-  certLabel: "Certification",
-  viewCert: "View certificate",
-  verify: "Verify on AWS",
-  credentialsLabel: "Courses & credentials",
-  communityLabel: "Community",
-  gpa: "GPA",
-  view: "View",
-};
+import { formatDate, useSiteCopy } from "@/app/i18n";
 
 const DEGREE = {
   school: "University of Karachi",
@@ -88,6 +73,8 @@ const COMMUNITY = {
 
 const Education = (_props: { language?: Record<string, string> }) => {
   const calm = useCalmMotion();
+  const { t, locale } = useSiteCopy();
+  const COPY = t.edu;
 
   const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
   const reveal = (delay = 0) =>
@@ -105,8 +92,6 @@ const Education = (_props: { language?: Record<string, string> }) => {
   return (
     <section
       id="education"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
@@ -132,9 +117,9 @@ const Education = (_props: { language?: Record<string, string> }) => {
                 <Image src={DEGREE.logo} alt="" fill sizes="48px" className="object-contain p-1.5" />
               </span>
               <div className="min-w-0">
-                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{DEGREE.title}</h3>
+                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{COPY.degree}</h3>
                 <p className="text-stone-600 dark:text-stone-400">
-                  {DEGREE.school} · {DEGREE.period}
+                  {COPY.school} · {DEGREE.period}
                 </p>
               </div>
             </div>
@@ -150,7 +135,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
             {/* GPA bar fills to its share of 4.00 */}
             <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-stone-900/10 dark:bg-white/10">
               <motion.div
-                className="h-full origin-left rounded-full bg-blue-600 dark:bg-blue-400"
+                className="h-full origin-left rtl:origin-right rounded-full bg-blue-600 dark:bg-blue-400"
                 style={{ width: `${(Number(DEGREE.gpa) / 4) * 100}%` }}
                 initial={calm ? { opacity: 0 } : { scaleX: 0 }}
                 whileInView={calm ? { opacity: 1 } : { scaleX: 1 }}
@@ -160,7 +145,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
             </div>
 
             <ul className="mt-auto space-y-2 pt-10 text-stone-600 dark:text-stone-400">
-              {DEGREE.notes.map((n) => (
+              {COPY.notes.map((n) => (
                 <li key={n} className="flex gap-3">
                   <span aria-hidden className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-blue-600 dark:bg-blue-400" />
                   {n}
@@ -181,7 +166,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
               {/* soft AWS-orange glow that wakes up on hover */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#ff9900]/15 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
+                className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full bg-[#ff9900]/15 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
               />
               <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
                 <motion.span
@@ -193,7 +178,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
                 >
                   <Image
                     src={CERTIFICATION.badge}
-                    alt={`${CERTIFICATION.title} badge`}
+                    alt={`${CERTIFICATION.title} ${COPY.badge}`}
                     fill
                     sizes="96px"
                     className="object-contain drop-shadow-[0_10px_20px_rgba(35,47,62,0.25)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:rotate-[-4deg] motion-reduce:transition-none"
@@ -202,12 +187,12 @@ const Education = (_props: { language?: Record<string, string> }) => {
                 <div className="min-w-0">
                   <h3 className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{CERTIFICATION.title}</h3>
                   <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
-                    {CERTIFICATION.issuer} · Issued <time dateTime={CERTIFICATION.issuedIso}>{CERTIFICATION.issued}</time> · Valid until{" "}
-                    <time dateTime={CERTIFICATION.expiresIso}>{CERTIFICATION.expires}</time>
+                    {CERTIFICATION.issuer} · {COPY.issued} <time dateTime={CERTIFICATION.issuedIso}>{formatDate(CERTIFICATION.issuedIso, locale)}</time> · {COPY.validUntil}{" "}
+                    <time dateTime={CERTIFICATION.expiresIso}>{formatDate(CERTIFICATION.expiresIso, locale)}</time>
                   </p>
                   <p className="mt-3 break-all font-mono text-[0.7rem] text-stone-500 dark:text-stone-400">
-                    <span className="uppercase tracking-[0.16em]">Validation code</span>{" "}
-                    <span className="select-all text-stone-700 dark:text-stone-300">{CERTIFICATION.code}</span>
+                    <span className="uppercase tracking-[0.16em]">{COPY.validationCode}</span>{" "}
+                    <span dir="ltr" className="select-all text-stone-700 dark:text-stone-300">{CERTIFICATION.code}</span>
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2">
                     <a
@@ -217,7 +202,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
                       className="group/btn inline-flex min-h-10 items-center gap-1.5 rounded-full bg-stone-900 px-4 text-sm font-medium text-stone-50 outline-none transition-colors hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-stone-50 dark:text-stone-900 dark:hover:bg-blue-400"
                     >
                       {COPY.viewCert}
-                      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
+                      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-300 group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5 rtl:group-hover/btn:-translate-x-0.5 rtl:-scale-x-100" />
                     </a>
                     <a
                       href={CERTIFICATION.verify}
@@ -226,7 +211,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-stone-900/15 px-4 text-sm font-medium outline-none transition-colors hover:border-stone-900/30 hover:bg-stone-900/[0.04] focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/15 dark:hover:border-white/30 dark:hover:bg-white/[0.05]"
                     >
                       {COPY.verify}
-                      <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+                      <ArrowUpRight aria-hidden className="h-3.5 w-3.5 rtl:-scale-x-100" />
                     </a>
                   </div>
                 </div>
@@ -247,7 +232,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
                       <Image src={c.logo} alt="" fill sizes="36px" className="object-contain p-1" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-semibold leading-snug transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 motion-reduce:transition-none">
+                      <span className="block font-semibold leading-snug transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1 motion-reduce:transition-none">
                         {c.name}
                       </span>
                       <span className="mt-0.5 block text-sm text-stone-600 dark:text-stone-400">{c.issuer}</span>
@@ -257,7 +242,7 @@ const Education = (_props: { language?: Record<string, string> }) => {
                       {c.href ? (
                         <ArrowUpRight
                           aria-hidden
-                          className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                          className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 rtl:-scale-x-100"
                         />
                       ) : (
                         <span aria-hidden className="w-4" />
@@ -288,14 +273,14 @@ const Education = (_props: { language?: Record<string, string> }) => {
                 <h3 className="font-semibold">{COMMUNITY.name}</h3>
                 <span className="font-mono text-xs tabular-nums text-stone-500 dark:text-stone-400">{COMMUNITY.period}</span>
               </div>
-              <p className="mt-0.5 text-sm text-stone-600 dark:text-stone-400">{COMMUNITY.role}</p>
+              <p className="mt-0.5 text-sm text-stone-600 dark:text-stone-400">{COPY.communityRole}</p>
               <dl className="mt-6 grid grid-cols-2 gap-6">
-                {COMMUNITY.stats.map((s) => (
-                  <div key={s.label}>
-                    <dt className="sr-only">{s.label}</dt>
+                {COMMUNITY.stats.map((s, si) => (
+                  <div key={COPY.stats[si]}>
+                    <dt className="sr-only">{COPY.stats[si]}</dt>
                     <dd className="text-3xl font-semibold tracking-tight tabular-nums">{s.value}</dd>
                     <dd aria-hidden className="mt-1 text-sm leading-snug text-stone-600 dark:text-stone-400">
-                      {s.label}
+                      {COPY.stats[si]}
                     </dd>
                   </div>
                 ))}

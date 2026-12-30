@@ -7,28 +7,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { FiGithub, FiLinkedin } from "react-icons/fi";
 import { useParticleBurst } from "../ui/ParticleBurst";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Contact",
-  heading: "Let's build something that holds up.",
-  intro: "A short message about what you are working on is enough. I reply within a day.",
-  name: "Your name",
-  email: "Email",
-  message: "What are you building?",
-  messagePlaceholder: "A few lines about the product, the problem and the timeline.",
-  send: "Send message",
-  sending: "Sending",
-  sent: "Message sent",
-  sentNote: "Thanks. I will get back to you within a day.",
-  failed: "That did not go through. Please try again, or email me directly.",
-  required: "Required",
-  invalidEmail: "Enter a valid email address",
-  tooShort: "A little more detail, please (at least 10 characters)",
-  elsewhere: "Elsewhere",
-};
+import { useSiteCopy, type SiteCopy } from "@/app/i18n";
 
 const EMAIL = "bilalahmedfarooqi03@gmail.com";
 const ENDPOINT = `https://formsubmit.co/ajax/${EMAIL}`;
@@ -36,7 +15,7 @@ const LIMITS = { name: 80, email: 120, message: 2000 };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const CHANNELS = [
-  { label: "WhatsApp", value: "Chat directly", href: "https://wa.link/zlze49", Icon: FaWhatsapp },
+  { label: "WhatsApp", value: "chat", href: "https://wa.link/zlze49", Icon: FaWhatsapp },
   { label: "LinkedIn", value: "bilal-ahmed", href: "https://www.linkedin.com/in/bilal-ahmed-a94229241/", Icon: FiLinkedin },
   { label: "GitHub", value: "Baf-03", href: "https://github.com/Baf-03", Icon: FiGithub },
 ];
@@ -44,7 +23,7 @@ const CHANNELS = [
 type Fields = { name: string; email: string; message: string };
 type Status = "idle" | "sending" | "sent" | "error";
 
-function validate(f: Fields): Partial<Record<keyof Fields, string>> {
+function validate(f: Fields, COPY: SiteCopy["contact"]): Partial<Record<keyof Fields, string>> {
   const e: Partial<Record<keyof Fields, string>> = {};
   if (!f.name.trim()) e.name = COPY.required;
   if (!f.email.trim()) e.email = COPY.required;
@@ -56,6 +35,8 @@ function validate(f: Fields): Partial<Record<keyof Fields, string>> {
 
 const ContactForm = (_props: { language?: Record<string, string> }) => {
   const calm = useCalmMotion();
+  const { t } = useSiteCopy();
+  const COPY = t.contact;
   const uid = useId();
   const { burstFromEvent, burst, layer } = useParticleBurst({ disabled: calm });
   const submitRef = useRef<HTMLButtonElement>(null);
@@ -73,7 +54,7 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
     [],
   );
 
-  const errors = validate(fields);
+  const errors = validate(fields, COPY);
   const show = (k: keyof Fields) => (touched[k] ? errors[k] : undefined);
   const busy = status === "sending";
 
@@ -165,6 +146,7 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
           name={k}
           type={type}
           autoComplete={auto}
+          dir={type === "email" ? "ltr" : undefined}
           value={fields[k]}
           onChange={set(k)}
           onBlur={() => setTouched((t) => ({ ...t, [k]: true }))}
@@ -184,8 +166,6 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
   return (
     <section
       id="contact"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto grid w-full max-w-[90rem] gap-14 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-24 lg:px-12 2xl:px-16">
@@ -209,8 +189,8 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
             href={`mailto:${EMAIL}`}
             className="group mt-10 inline-flex max-w-full items-center gap-2 text-lg font-medium outline-none focus-visible:text-blue-600 sm:text-xl"
           >
-            <span className="hero-link min-w-0 truncate pb-0.5">{EMAIL}</span>
-            <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span dir="ltr" className="hero-link min-w-0 truncate pb-0.5">{EMAIL}</span>
+            <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100" />
           </motion.a>
 
           <motion.div {...reveal(0.28)} className="mt-12">
@@ -227,8 +207,8 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
                   >
                     <Icon aria-hidden className="h-5 w-5 text-stone-500 transition-colors group-hover:text-blue-600 dark:text-stone-400 dark:group-hover:text-blue-400" />
                     <span className="font-medium">{label}</span>
-                    <span className="ml-auto text-sm text-stone-500 dark:text-stone-400">{value}</span>
-                    <ArrowUpRight aria-hidden className="h-4 w-4 text-stone-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <span className="ms-auto text-sm text-stone-500 dark:text-stone-400">{value === "chat" ? COPY.chat : value}</span>
+                    <ArrowUpRight aria-hidden className="h-4 w-4 text-stone-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100" />
                   </a>
                 </li>
               ))}
@@ -312,7 +292,7 @@ const ContactForm = (_props: { language?: Record<string, string> }) => {
                     ) : (
                       <>
                         {COPY.send}
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100" />
                       </>
                     )}
                   </motion.span>

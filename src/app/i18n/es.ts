@@ -1,0 +1,267 @@
+import type { SiteCopy } from "./en";
+
+export const es: SiteCopy = {
+  nav: {
+    name: "Bilal Ahmed",
+    role: "Ingeniero de software",
+    cta: "Hablemos",
+    menu: "Abrir menú",
+    close: "Cerrar menú",
+    theme: "Cambiar modo oscuro",
+    language: "Idioma",
+    sections: "Secciones",
+    links: { how: "Cómo trabajo", stack: "Stack", work: "Proyectos", blogs: "Blog", contact: "Contacto" },
+  },
+  hero: {
+    headlineLead: "Creo software y productos de IA que resisten en",
+    headlineAccent: "producción.",
+    intro:
+      "Más de 4 años llevando productos de la arquitectura al lanzamiento: apps full-stack, servicios en tiempo real y pipelines de LLM. Ahora mismo lidero flujos de IA e infraestructura en AWS.",
+    ctaWork: "Ver mi trabajo",
+    ctaContact: "Contactar",
+    scroll: "Desliza para explorar",
+    stackLabel: "Stack tecnológico",
+  },
+  how: {
+    label: "Cómo trabajo",
+    heading: "Ingeniería que aguanta cuando llegan los usuarios reales.",
+    intro:
+      "Los hábitos detrás de los productos que entrego. Menos sobre frameworks y más sobre lo que mantiene un sistema rápido, correcto y fácil de cambiar un año después.",
+    principles: [
+      {
+        title: "Diseñar para escalar antes de que duela",
+        body: "Colas, balanceo de carga y consultas indexadas planificadas desde el inicio, para que un pico de tráfico sea una gráfica y no una caída.",
+      },
+      {
+        title: "IA que se gana su lugar",
+        body: "LLMs, RAG y búsqueda vectorial integrados en flujos reales, con alternativas para cuando un modelo es lento o se equivoca.",
+      },
+      {
+        title: "Hacerme cargo de todo el camino",
+        body: "Esquema, APIs, interfaz, despliegue y control de acceso. Menos traspasos significa menos cosas que se pierden por el camino.",
+      },
+      {
+        title: "Lanzar, observar, reforzar",
+        body: "CI/CD, contenedores y buenos logs desde el primer día, para que los problemas los detecten los paneles antes que los usuarios.",
+      },
+    ],
+  },
+  cta: {
+    label: "¿Tienes algo en mente?",
+    headingLead: "¿Un producto que necesita escalar, o una función de IA que hay que",
+    headingAccent: "lanzar?",
+    body: "Cuéntame qué estás construyendo. Normalmente respondo en un día con preguntas, un plan aproximado y una opinión honesta de lo que hace falta.",
+    cta: "Iniciar una conversación",
+    copy: "Copiar correo",
+    copied: "Copiado",
+  },
+  stack: {
+    label: "Stack",
+    heading: "Las herramientas que uso, agrupadas por el problema que resuelven.",
+    intro: "Las destacadas son las que uso a diario en producción. Con el resto ya he lanzado proyectos y las retomo rápido.",
+    core: "Uso diario",
+    more: "También he trabajado con",
+    tablist: "Categorías de tecnología",
+    categories: {
+      ai: { name: "IA y ML", summary: "IA aplicada: funciones con LLM, recuperación, visión y modelos antifraude dentro de productos reales." },
+      backend: { name: "Backend", summary: "APIs, modelos de datos y mensajería que siguen siendo rápidos bajo carga." },
+      cloud: {
+        name: "Cloud y DevOps",
+        summary: "AWS Certified Solutions Architect. Desplegar, escalar y vigilar sistemas una vez en producción.",
+      },
+      frontend: { name: "Frontend", summary: "Interfaces rápidas de cargar y fáciles de mantener." },
+      languages: { name: "Lenguajes", summary: "En lo que realmente está escrito todo lo anterior." },
+      tooling: { name: "Herramientas", summary: "Todo lo que rodea al código: pruebas, documentación e integraciones." },
+    },
+  },
+  work: {
+    label: "Trabajo destacado",
+    heading: "Problemas para los que he entregado soluciones.",
+    intro: "Algunos sistemas de los últimos cuatro años. Sin nombres, con toda la ingeniería.",
+    outcome: "Resultado",
+    items: [
+      {
+        title: "Pipeline de detección de fraude",
+        area: "ML aplicado",
+        summary:
+          "Un pipeline de IA/ML que puntúa la actividad del negocio y señala patrones sospechosos, para detectar el fraude antes de que se convierta en pérdida.",
+        outcome: "Actividad fraudulenta detectada a tiempo",
+      },
+      {
+        title: "Aprendizaje por voz con IA para empresas",
+        area: "IA de voz",
+        summary:
+          "Un asistente de formación por voz para empresas. Los empleados practican escenarios de venta y temas técnicos hablando, y la IA explica, hace preguntas de seguimiento y se adapta a sus errores.",
+        outcome: "Los equipos aprenden ventas y producto conversando, no con diapositivas",
+      },
+      {
+        title: "Pipeline de garantías con IA",
+        area: "IA de visión",
+        summary:
+          "Los clientes envían fotos y vídeos con su reclamación de garantía. La IA los revisa, detecta daños y cualquier cosa extraña, y le indica al equipo qué reclamaciones están bien y cuáles necesitan una revisión más detallada.",
+        outcome: "Reclamaciones prevalidadas automáticamente, con las sospechosas marcadas para revisión",
+      },
+      {
+        title: "Herramienta de diseño de patios",
+        area: "IA + estimación",
+        summary:
+          "Planifica proyectos de astilleros y corrales de ganado y calcula la lista de materiales, convirtiendo los datos del diseño en estimaciones de cantidades y costes.",
+        outcome: "Lista de materiales generada directamente desde el diseño",
+      },
+      {
+        title: "Búsqueda por similitud visual",
+        area: "Visión por computador",
+        summary:
+          "Extraje y limpié un catálogo de productos, generé embeddings con CLIP y ResNet-18 y serví búsquedas de imagen a imagen y de texto a imagen desde un índice FAISS.",
+        outcome: "Busca por foto o por descripción, a la velocidad de un índice vectorial",
+      },
+      {
+        title: "Asistente RAG con respaldo",
+        area: "LLM",
+        summary:
+          "Un chatbot en producción basado en datos de la empresa mediante recuperación con Pinecone, que funciona con modelos alojados y recurre a un modelo local cuando un proveedor va lento o se cae.",
+        outcome: "Las respuestas siguen llegando aunque falle el proveedor",
+      },
+      {
+        title: "Seguimiento de flota en vivo",
+        area: "Tiempo real",
+        summary:
+          "Geovallas, control de velocidad y reglas de horario basadas en distancia de Haversine y ray casting, transmitidas por WebSockets a padres y operadores.",
+        outcome: "Ubicación en vivo y alertas en cada viaje",
+      },
+      {
+        title: "Plataforma ERP a medida",
+        area: "Full stack",
+        summary:
+          "Inventario, paneles de informes y automatización de procesos detrás de APIs con control por roles, diseñada junto al equipo de operaciones que la usa cada día.",
+        outcome: "60% más de eficiencia operativa",
+      },
+      {
+        title: "Webs con el rendimiento primero",
+        area: "Frontend",
+        summary:
+          "Proyectos en React y Gatsby orientados al SEO, con trabajo en imágenes, bundles y renderizado enfocado directamente en el tiempo de carga.",
+        outcome: "Tiempos de carga reducidos un 50%",
+      },
+    ],
+  },
+  oss: {
+    label: "Código abierto",
+    intro:
+      "Un backend con Express y TypeScript listo para producción en un solo comando. La estructura, la autenticación y las integraciones que rehacía en cada proyecto, empaquetadas para que nadie tenga que empezar desde una carpeta vacía.",
+    npm: "Ver en npm",
+    github: "Código en GitHub",
+    included: "Qué incluye",
+    copy: "Copiar comando",
+    copied: "Copiado",
+    features: [
+      "Manejo de errores asíncronos integrado",
+      "Tipado de principio a fin",
+      "Esquema y migraciones de PostgreSQL",
+      "Flujos de JWT, OTP y OAuth",
+      "Eventos en tiempo real",
+      "Pagos listos para configurar",
+      "Subida de imágenes",
+      "Archivos de contenedor y compose",
+    ],
+  },
+  edu: {
+    label: "Formación y certificación",
+    heading: "Un título en informática, una certificación de AWS y los cursos que completaron lo que faltaba.",
+    degreeLabel: "Título",
+    certLabel: "Certificación",
+    viewCert: "Ver certificado",
+    verify: "Verificar en AWS",
+    credentialsLabel: "Cursos y credenciales",
+    communityLabel: "Comunidad",
+    gpa: "Nota media",
+    view: "Ver",
+    issued: "Emitido",
+    validUntil: "Válido hasta",
+    validationCode: "Código de validación",
+    badge: "insignia",
+    school: "Universidad de Karachi",
+    degree: "Grado en Ciencias de la Computación",
+    notes: ["Enfoque en ingeniería de software y sistemas", "Premio Prime Minister's Youth Laptop por rendimiento académico"],
+    communityRole: "Miembro del equipo técnico",
+    stats: ["talleres y eventos técnicos organizados", "estudiantes formados con práctica"],
+  },
+  testimonials: {
+    label: "Opiniones",
+    heading: "De personas con las que he trabajado.",
+    prev: "Testimonio anterior",
+    next: "Testimonio siguiente",
+    slideOf: "{n} de {total}",
+    anonymous: "Cliente anónimo",
+    items: [
+      {
+        quote: "¡Gran freelancer! Muy profesional y entrega trabajo de calidad a tiempo. Lo recomendaría sin dudarlo.",
+        role: "Ingeniero de software",
+      },
+      {
+        quote: "Cumple los plazos. Excelente comunicación y conocimiento técnico. Siempre disponible y con entusiasmo.",
+        role: "Empresa tecnológica",
+      },
+      {
+        quote: "Fiable y motivado. Cumple los objetivos a tiempo y aporta una perspectiva fresca a los proyectos.",
+        role: "Ingeniero de software sénior",
+      },
+      {
+        quote: "Una combinación inigualable de experiencia técnica e innovación creativa. Muy recomendable.",
+        role: "Evento tecnológico",
+      },
+    ],
+  },
+  blog: {
+    label: "Blog",
+    heading: "Notas sobre IA, sistemas y la web.",
+    latest: "Lo último",
+    read: "Leer artículo",
+  },
+  contact: {
+    label: "Contacto",
+    heading: "Construyamos algo que aguante.",
+    intro: "Basta con un mensaje corto sobre lo que estás haciendo. Respondo en un día.",
+    name: "Tu nombre",
+    email: "Correo",
+    message: "¿Qué estás construyendo?",
+    messagePlaceholder: "Unas líneas sobre el producto, el problema y los plazos.",
+    send: "Enviar mensaje",
+    sending: "Enviando",
+    sent: "Mensaje enviado",
+    sentNote: "Gracias. Te responderé en un día.",
+    failed: "No se pudo enviar. Inténtalo de nuevo o escríbeme directamente por correo.",
+    required: "Obligatorio",
+    invalidEmail: "Introduce un correo válido",
+    tooShort: "Un poco más de detalle, por favor (mínimo 10 caracteres)",
+    elsewhere: "En otros sitios",
+    chat: "Escríbeme directamente",
+  },
+  footer: {
+    label: "Pie de página",
+    closing: "¿Tienes una idea que vale la pena construir?",
+    cta: "Iniciar una conversación",
+    navTitle: "Secciones",
+    socialTitle: "En otros sitios",
+    newsTitle: "Notas ocasionales",
+    newsText: "Nuevos artículos sobre IA e ingeniería backend. Sin spam, date de baja cuando quieras.",
+    emailLabel: "Correo electrónico",
+    subscribe: "Suscribirme",
+    subscribed: "Suscrito",
+    invalid: "Introduce un correo válido",
+    failed: "No se pudo completar la suscripción. Inténtalo de nuevo.",
+    top: "Volver arriba",
+    rights: "Todos los derechos reservados.",
+    built: "Diseñado y desarrollado por Bilal con Next.js.",
+    nav: {
+      about: "Inicio",
+      how: "Cómo trabajo",
+      stack: "Stack",
+      work: "Trabajo destacado",
+      oss: "Código abierto",
+      edu: "Formación",
+      blogs: "Blog",
+      contact: "Contacto",
+    },
+  },
+};

@@ -5,25 +5,15 @@ import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParticleBurst } from "../ui/ParticleBurst";
 import { EASE_OUT, useCalmMotion } from "../ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  label: "Have something in mind?",
-  headingLead: "A product that needs to scale, or an AI feature that needs to",
-  headingAccent: "ship?",
-  body: "Tell me what you are building. I usually reply within a day with questions, a rough plan and an honest view on what it takes.",
-  cta: "Start a conversation",
-  copy: "Copy email",
-  copied: "Copied",
-};
+import { splitWords, useSiteCopy } from "@/app/i18n";
 
 const EMAIL = "bilalahmedfarooqi03@gmail.com";
 const WHATSAPP = "https://wa.link/zlze49";
 
 const NeedofSp = (_props: { language?: Record<string, string> }) => {
   const calm = useCalmMotion();
+  const { t, lang } = useSiteCopy();
+  const COPY = t.cta;
   const { burstFromEvent, layer } = useParticleBurst({ disabled: calm });
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -54,7 +44,7 @@ const NeedofSp = (_props: { language?: Record<string, string> }) => {
           transition: { duration: 0.9, delay, ease: EASE_OUT },
         };
 
-  const words = COPY.headingLead.split(" ");
+  const words = splitWords(COPY.headingLead, lang);
   // Words sit inside overflow-hidden masks, so they are animated from the parent heading:
   // an element translated fully out of its clip would never report itself as in view.
   const wordVariants = (delay: number) =>
@@ -82,18 +72,18 @@ const NeedofSp = (_props: { language?: Record<string, string> }) => {
               </motion.p>
 
               <motion.h2 initial="hidden" whileInView="show" viewport={viewport} className="mt-6 max-w-[22ch] text-[clamp(1.9rem,3.8vw,3.4rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
-                {words.map((w, i) => (
-                  <span key={i} className="-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
+                {words.map(({ word: w }, i) => (
+                  <span key={i} className="word-mask -mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
                     <motion.span
                       className="inline-block"
                       variants={wordVariants(i * 0.035)}
                     >
                       {w}
                     </motion.span>
-                    {"\u00A0"}
+                    {lang === "ja" ? "" : "\u00A0"}
                   </span>
                 ))}
-                <span className="-mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
+                <span className="word-mask -mb-[0.1em] inline-block overflow-hidden pb-[0.1em] align-bottom">
                   <motion.span
                     className="inline-block text-blue-600 dark:text-blue-400"
                     variants={wordVariants(words.length * 0.035)}
@@ -121,7 +111,7 @@ const NeedofSp = (_props: { language?: Record<string, string> }) => {
                   {COPY.cta}
                   <ArrowUpRight
                     aria-hidden
-                    className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100"
                   />
                 </motion.a>
 
@@ -144,7 +134,7 @@ const NeedofSp = (_props: { language?: Record<string, string> }) => {
                       </motion.span>
                     </AnimatePresence>
                   </span>
-                  <span className="min-w-0 truncate font-mono text-sm">{EMAIL}</span>
+                  <span dir="ltr" className="min-w-0 truncate font-mono text-sm">{EMAIL}</span>
                   <span className="sr-only" aria-live="polite">
                     {copied ? COPY.copied : COPY.copy}
                   </span>

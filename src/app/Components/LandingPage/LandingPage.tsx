@@ -7,20 +7,9 @@ import { Fragment, useEffect, useRef, type MouseEvent } from "react";
 import { FiGithub, FiLinkedin } from "react-icons/fi";
 import { useParticleBurst } from "../ui/ParticleBurst";
 import { EASE_OUT, scrollToSection, useCalmMotion } from "../ui/motion";
+import { splitWords, useSiteCopy, type Lang } from "@/app/i18n";
 import SystemTopology from "./SystemTopology";
 import "./hero.css";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- */
-const COPY = {
-  headlineLead: "I build software and AI products that hold up in",
-  headlineAccent: "production.",
-  intro:
-    "4+ years taking products from architecture to launch: full-stack apps, real-time services and LLM pipelines. Right now I lead AI workflows and AWS infrastructure.",
-  ctaWork: "See my work",
-  ctaContact: "Get in touch",
-};
 
 const STACK = [
   "React", "Next.js", "WebSockets", "Node.js", "NestJS", "TypeScript", "Python", "PostgreSQL", "Kafka",
@@ -34,12 +23,24 @@ const SOCIALS = [
 ];
 
 /** Words rise out of a clipping mask, one after another. */
-function MaskedWords({ text, calm, start, step = 0.045 }: { text: string; calm: boolean; start: number; step?: number }) {
+function MaskedWords({
+  text,
+  lang,
+  calm,
+  start,
+  step = 0.045,
+}: {
+  text: string;
+  lang: Lang;
+  calm: boolean;
+  start: number;
+  step?: number;
+}) {
   return (
     <>
-      {text.split(" ").map((word, i, all) => (
+      {splitWords(text, lang).map(({ word, space }, i) => (
         <Fragment key={i}>
-          <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+          <span className="word-mask -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
             <motion.span
               className="inline-block will-change-transform"
               initial={calm ? { opacity: 0 } : { y: "110%" }}
@@ -49,7 +50,7 @@ function MaskedWords({ text, calm, start, step = 0.045 }: { text: string; calm: 
               {word}
             </motion.span>
           </span>
-          {i < all.length - 1 ? " " : null}
+          {space ? " " : null}
         </Fragment>
       ))}
     </>
@@ -59,10 +60,12 @@ function MaskedWords({ text, calm, start, step = 0.045 }: { text: string; calm: 
 
 function LandingPage(_props: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
+  const { t, lang } = useSiteCopy();
+  const COPY = t.hero;
   const { burst, burstFromEvent, layer } = useParticleBurst({ disabled: calm });
   const accentEnd = useRef<HTMLSpanElement>(null);
 
-  const headlineWords = COPY.headlineLead.split(" ").length;
+  const headlineWords = splitWords(COPY.headlineLead, lang).length;
   const accentStart = 0.15 + headlineWords * 0.045;
   const underlineDelay = accentStart + 0.35;
   const underlineDuration = 0.8;
@@ -73,7 +76,7 @@ function LandingPage(_props: { language?: Record<string, string> }) {
     const timer = setTimeout(() => {
       const rect = accentEnd.current?.getBoundingClientRect();
       if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) return;
-      burst(rect.right, rect.bottom, { count: 12, spread: 70 });
+      burst(rect.left, rect.bottom, { count: 12, spread: 70 });
     }, (underlineDelay + underlineDuration - 0.1) * 1000);
     return () => clearTimeout(timer);
   }, [calm, burst, underlineDelay]);
@@ -96,8 +99,6 @@ function LandingPage(_props: { language?: Record<string, string> }) {
   return (
     <section
       id="about"
-      dir="ltr"
-      lang="en"
       className={`relative isolate w-full pt-28 text-stone-900 dark:text-stone-100 sm:pt-32 lg:pt-36 ${calm ? "hero-calm" : ""}`}
     >
       <div className="relative mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
@@ -105,14 +106,15 @@ function LandingPage(_props: { language?: Record<string, string> }) {
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.05fr] xl:gap-16">
         <div className="min-w-0">
         <h1 className="max-w-[14ch] text-[clamp(2.25rem,4.6vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
-          <MaskedWords text={COPY.headlineLead} calm={calm} start={0.15} />{" "}
-          <span className="relative inline-block whitespace-nowrap">
-            <MaskedWords text={COPY.headlineAccent} calm={calm} start={accentStart} />
+          <MaskedWords text={COPY.headlineLead} lang={lang} calm={calm} start={0.15} />
+          {lang === "ja" ? null : " "}
+          <span className="relative inline-block max-w-full">
+            <MaskedWords text={COPY.headlineAccent} lang={lang} calm={calm} start={accentStart} />
             <svg
               aria-hidden
               viewBox="0 0 300 12"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute -bottom-[0.06em] left-0 h-[0.16em] w-full overflow-visible text-blue-600 dark:text-blue-400"
+              className="pointer-events-none absolute -bottom-[0.06em] left-0 h-[0.16em] w-full overflow-visible text-blue-600 rtl:-scale-x-100 dark:text-blue-400"
             >
               <motion.path
                 d="M2 8 C 60 3, 140 2, 200 5 S 280 9, 298 4"
@@ -125,7 +127,7 @@ function LandingPage(_props: { language?: Record<string, string> }) {
                 transition={calm ? { duration: 0.3 } : { duration: underlineDuration, delay: underlineDelay, ease: [0.65, 0, 0.35, 1] }}
               />
             </svg>
-            <span ref={accentEnd} aria-hidden className="absolute bottom-0 right-0 h-px w-px" />
+            <span ref={accentEnd} aria-hidden className="absolute bottom-0 end-0 h-px w-px" />
           </span>
         </h1>
           {/* intro + actions */}
@@ -147,7 +149,7 @@ function LandingPage(_props: { language?: Record<string, string> }) {
                 {COPY.ctaWork}
                 <ArrowUpRight
                   aria-hidden
-                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
                 />
               </motion.a>
 
@@ -183,7 +185,7 @@ function LandingPage(_props: { language?: Record<string, string> }) {
                 if (scrollToSection("education", calm)) e.preventDefault();
               }}
               {...fadeUp(accentStart + 0.45)}
-              className="group mt-10 inline-flex items-center gap-3 rounded-full border border-stone-900/10 bg-white/60 py-1.5 pl-1.5 pr-4 outline-none backdrop-blur transition-colors hover:border-stone-900/25 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25"
+              className="group mt-10 inline-flex items-center gap-3 rounded-full border border-stone-900/10 bg-white/60 py-1.5 pe-4 ps-1.5 outline-none backdrop-blur transition-colors hover:border-stone-900/25 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/25"
             >
               <Image src="/certs/aws-saa-badge.png" alt="" width={36} height={36} className="h-9 w-9 transition-transform duration-500 group-hover:rotate-[-8deg]" />
               <span className="leading-tight">
@@ -208,16 +210,19 @@ function LandingPage(_props: { language?: Record<string, string> }) {
           <span aria-hidden className="relative flex h-10 w-6 justify-center rounded-full border-[1.5px] border-current pt-2">
             <span className="hero-scroll-dot h-2 w-[3px] rounded-full bg-current" />
           </span>
-          <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em]">Scroll to explore</span>
+          <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em]">{COPY.scroll}</span>
         </motion.a>
       </div>
 
       {/* stack marquee */}
       <motion.div
         {...fadeUp(accentStart + 0.8)}
+        dir="ltr"
         className="hero-marquee mt-16 overflow-hidden border-y border-stone-900/10 py-5 dark:border-white/10 sm:mt-20"
       >
-        <p className="sr-only">Tech stack: {STACK.join(", ")}</p>
+        <p className="sr-only">
+          {COPY.stackLabel}: {STACK.join(", ")}
+        </p>
         <div aria-hidden className="hero-marquee__inner">
           {[0, 1].map((copy) => (
             <ul key={copy} className="flex shrink-0 items-center">

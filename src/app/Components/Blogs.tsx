@@ -6,17 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type PointerEvent } from "react";
 import { EASE_OUT, useCalmMotion } from "./ui/motion";
-
-/*
- * English copy first. Localization will move these strings into the locale files.
- * Post bodies still come from the locale files via /blogs/[id].
- */
-const COPY = {
-  label: "Writing",
-  heading: "Notes on AI, systems and the web.",
-  latest: "Latest",
-  read: "Read article",
-};
+import { formatDate, useSiteCopy } from "@/app/i18n";
 
 type Post = { id: number; title: string; excerpt: string; category: string; date: string; iso: string; image: string };
 
@@ -59,9 +49,19 @@ const POSTS: Post[] = [
   },
 ];
 
-export default function Blogs(_props: { language?: Record<string, string> }) {
+export default function Blogs({ language = {} }: { language?: Record<string, string> }) {
   const calm = useCalmMotion();
-  const [featured, ...rest] = POSTS;
+  const { t, locale } = useSiteCopy();
+  const COPY = t.blog;
+  // titles, excerpts and categories are already translated in the locale JSON used by /blogs/[id]
+  const posts = POSTS.map((p) => ({
+    ...p,
+    title: language[`blog_${p.id}_title`] || p.title,
+    excerpt: language[`blog_${p.id}_excerpt`] || p.excerpt,
+    category: language[`blog_${p.id}_category`] || p.category,
+    date: formatDate(p.iso, locale),
+  }));
+  const [featured, ...rest] = posts;
 
   // Floating preview that follows the cursor over the list (mouse only).
   const listRef = useRef<HTMLUListElement>(null);
@@ -95,8 +95,6 @@ export default function Blogs(_props: { language?: Record<string, string> }) {
   return (
     <section
       id="blogs"
-      dir="ltr"
-      lang="en"
       className="relative w-full scroll-mt-24 py-14 text-stone-900 dark:text-stone-100 sm:py-20"
     >
       <div className="mx-auto w-full max-w-[90rem] px-5 sm:px-8 lg:px-12 2xl:px-16">
@@ -137,7 +135,7 @@ export default function Blogs(_props: { language?: Record<string, string> }) {
                 <span className="hero-link pb-0.5">{COPY.read}</span>
                 <ArrowUpRight
                   aria-hidden
-                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 rtl:-scale-x-100"
                 />
               </span>
             </div>
@@ -167,7 +165,7 @@ export default function Blogs(_props: { language?: Record<string, string> }) {
                   {p.date}
                 </time>
                 <span className="min-w-0">
-                  <span className="block text-lg font-semibold leading-snug tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 sm:text-xl motion-reduce:transition-none">
+                  <span className="block text-lg font-semibold leading-snug tracking-tight transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1 rtl:group-hover:-translate-x-1 sm:text-xl motion-reduce:transition-none">
                     {p.title}
                   </span>
                   <time dateTime={p.iso} className="mt-1 block font-mono text-xs text-stone-500 dark:text-stone-400 sm:hidden">
@@ -177,7 +175,7 @@ export default function Blogs(_props: { language?: Record<string, string> }) {
                 <span className={`${mono} hidden sm:block`}>{p.category}</span>
                 <ArrowUpRight
                   aria-hidden
-                  className="h-5 w-5 text-stone-400 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                  className="h-5 w-5 text-stone-400 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 rtl:-scale-x-100"
                 />
               </Link>
             </motion.li>
